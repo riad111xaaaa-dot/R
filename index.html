@@ -499,9 +499,14 @@
       transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
     }
 
-    .pill-btn:hover {
+    .pill-btn:hover:not(:disabled) {
       background-color: var(--bg-astral);
       border-color: var(--ink-obsidian);
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .pill-btn.active,
@@ -511,7 +516,7 @@
       color: var(--bg-pure);
     }
 
-    .pill-btn.solid:hover {
+    .pill-btn.solid:hover:not(:disabled) {
       background-color: var(--ink-charcoal);
     }
 
@@ -546,7 +551,7 @@
       transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
     }
 
-    .chip-btn:hover {
+    .chip-btn:hover:not(:disabled) {
       border-color: var(--ink-obsidian);
     }
 
@@ -609,6 +614,17 @@
       font-weight: 700;
       text-align: center;
       color: var(--ink-obsidian);
+    }
+
+    .status-banner-alert {
+      background-color: var(--bg-astral);
+      border: 1px solid var(--ink-obsidian);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-obsidian);
+      line-height: 1.6;
     }
 
     /* =========================================================================
@@ -706,6 +722,7 @@
       .catalog-tools {
         flex-direction: row;
         width: auto;
+        flex-wrap: wrap;
       }
     }
 
@@ -715,6 +732,19 @@
       align-items: center;
       gap: 8px;
       margin-top: 14px;
+    }
+
+    .branch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background-color: var(--bg-pure);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-box);
     }
 
     .catalog-grid {
@@ -1098,7 +1128,7 @@
           </div>
 
           <p id="heroSubtitleText" style="margin:0; font-size:13.5px; color:var(--ink-ash); max-width:680px;">
-            أزياء رجالية ونسائية، وقمصان كرة قدم، وإكسسوارات مختارة بعناية بلمسة فلكية هادئة وتسعير واضح.
+            أزياء رجالية ونسائية، وقمصان كرة قدم، وإكسسوارات مختارة بعناية عبر فروع مدار مع شحن واضح وتسعير شفاف.
           </p>
 
           <div class="flex-row-gap" style="justify-content:center;">
@@ -1129,17 +1159,17 @@
             </p>
           </div>
           <div class="flex-row-gap">
-            <button type="button" class="chip-btn active" data-customer-tab="profile">معلوماتي المحفوظة</button>
+            <button type="button" class="chip-btn active" data-customer-tab="profile">معلوماتي والفرع</button>
             <button type="button" class="chip-btn" data-customer-tab="orders">طلباتي</button>
           </div>
         </div>
 
-        <div id="customerTab-profile" class="panel-card stack-sm" style="padding:20px; max-width:740px;">
+        <div id="customerTab-profile" class="panel-card stack-sm" style="padding:20px; max-width:780px;">
           <h3 style="margin:0; font-size:15px; border-bottom:1px solid var(--border-hairline); padding-bottom:10px;">
-            معلوماتي وعنوان التوصيل المحفوظ
+            معلوماتي والفرع المفضل وعنوان التوصيل المحفوظ
           </h3>
           <form id="customerProfileForm" class="stack-sm" novalidate>
-            <div class="grid-2">
+            <div class="grid-3">
               <div>
                 <label for="profileNameInput" class="field-label">الاسم</label>
                 <input type="text" id="profileNameInput" class="field-control" required />
@@ -1147,6 +1177,10 @@
               <div>
                 <label for="profilePhoneInput" class="field-label">رقم الجوال</label>
                 <input type="tel" id="profilePhoneInput" class="field-control tabular-nums" required />
+              </div>
+              <div>
+                <label for="profileBranchSelect" class="field-label">الفرع المفضل</label>
+                <select id="profileBranchSelect" class="field-control"></select>
               </div>
             </div>
             <div class="grid-3">
@@ -1185,6 +1219,7 @@
             <h2 style="margin:0; font-size:17px;">لوحة الإدارة واستوديو التحكم — مدار ✦</h2>
             <p class="tabular-nums" style="margin:2px 0 0; font-size:12px; color:var(--ink-ash);">
               السعة القصوى: <strong id="adminCapacityCounterText">0 / 3000</strong> •
+              الفرع النشط: <strong id="adminActiveBranchLabel">فرع جدة — الرئيسي</strong> •
               الطلبات غير المقروءة: <strong id="adminUnreadCountBadge">0</strong> •
               السحابة: <strong id="adminCloudStatusInline">وضع محلي احتياطي (IndexedDB)</strong>
             </p>
@@ -1192,24 +1227,29 @@
 
           <div class="flex-row-gap">
             <button type="button" class="chip-btn active" data-admin-tab="products">المنتجات والربح والخصم</button>
-            <button type="button" class="chip-btn" data-admin-tab="studio">استوديو الموقع والقوائم</button>
+            <button type="button" class="chip-btn" data-admin-tab="studio">استوديو الموقع والفروع</button>
             <button type="button" class="chip-btn" data-admin-tab="cloud">ربط Supabase والسحابة</button>
             <button type="button" class="chip-btn" data-admin-tab="iban">إعدادات الآيبان</button>
             <button type="button" class="chip-btn" data-admin-tab="orders">الطلبات والإيصالات</button>
           </div>
         </div>
 
+        <div id="adminSyncFeedbackBox" class="status-banner-alert hidden" role="status" aria-live="polite"></div>
+
         <!-- Admin Tab 1: Products, Per-Product Profit Margin (default 35% fixed), Bulk/Product Discounts & Promo Codes -->
         <div id="adminTab-products" class="stack-md">
           <div class="panel-card stack-sm" style="padding:18px;">
             <div class="flex-between">
               <div>
-                <h3 style="margin:0; font-size:15px;">سعة التخزين (حتى 3,000 منتج + ضغط صور تلقائي + طلبات + إيصالات)</h3>
+                <h3 style="margin:0; font-size:15px;">سعة التخزين (حتى 3,000 منتج + ضغط صور تلقائي + فروع + طلبات + إيصالات)</h3>
                 <p id="adminStorageStatsText" class="tabular-nums" style="margin:2px 0 0; font-size:11.5px; color:var(--ink-ash);">
                   المنتجات: 0 / 3000 • الطلبات: 0 • الإيصالات: 0
                 </p>
               </div>
-              <span id="globalDiscountChip" class="chip-btn selected tabular-nums">خصم المتجر العام: 0%</span>
+              <div class="flex-row-gap">
+                <button type="button" id="productsTabUploadCloudBtn" class="pill-btn solid">رفع منتجات المتجر إلى السحابة</button>
+                <span id="globalDiscountChip" class="chip-btn selected tabular-nums">خصم المتجر العام: 0%</span>
+              </div>
             </div>
 
             <div class="flex-row-gap">
@@ -1228,16 +1268,16 @@
             </div>
           </div>
 
-          <!-- Add / Edit Product with Per-Product Profit Margin (35% default fixed unless changed) -->
+          <!-- Add / Edit Product with Per-Product Profit Margin (35% default fixed unless changed) & Branch -->
           <div class="panel-card stack-md" style="padding:20px;">
             <div class="flex-between" style="border-bottom:1px solid var(--border-hairline); padding-bottom:10px;">
-              <h3 id="productFormTitle" style="margin:0; font-size:15px;">إضافة / تعديل منتج والتحكم بنسبة الربح</h3>
+              <h3 id="productFormTitle" style="margin:0; font-size:15px;">إضافة / تعديل منتج والتحكم بالفرع ونسبة الربح</h3>
               <button type="button" id="resetProductFormBtn" class="pill-btn">تفريغ النموذج</button>
             </div>
 
             <form id="adminProductForm" class="stack-md" novalidate>
               <input type="hidden" id="editingProductId" value="" />
-              <div class="grid-3">
+              <div class="grid-4">
                 <div>
                   <label for="prodTitleInput" class="field-label">اسم المنتج</label>
                   <input type="text" id="prodTitleInput" class="field-control" required />
@@ -1249,6 +1289,10 @@
                 <div>
                   <label for="prodSubcategoryInput" class="field-label">التصنيف الفرعي</label>
                   <input type="text" id="prodSubcategoryInput" class="field-control" />
+                </div>
+                <div>
+                  <label for="prodBranchSelect" class="field-label">الفرع التابع للمنتج</label>
+                  <select id="prodBranchSelect" class="field-control"></select>
                 </div>
               </div>
 
@@ -1318,10 +1362,10 @@
             </form>
           </div>
 
-          <!-- Bulk Selection: Profit Margin & Product Discounts -->
+          <!-- Bulk Selection: Profit Margin, Branch & Product Discounts -->
           <div class="panel-card stack-md" style="padding:20px;">
             <div class="flex-between" style="border-bottom:1px solid var(--border-hairline); padding-bottom:10px;">
-              <h3 style="margin:0; font-size:15px;">تحديد منتجات وتطبيق خصم أو تعديل نسبة الربح عليها</h3>
+              <h3 style="margin:0; font-size:15px;">تحديد منتجات وتطبيق خصم أو تعديل نسبة الربح أو نقل الفرع</h3>
               <span id="selectedProductsBadge" class="chip-btn tabular-nums">المحدد: 0 منتج</span>
             </div>
 
@@ -1335,7 +1379,7 @@
                   type="number"
                   id="bulkDiscountInput"
                   class="field-control tabular-nums"
-                  style="width:110px; padding:6px 10px;"
+                  style="width:105px; padding:6px 10px;"
                   min="0"
                   max="90"
                   step="1"
@@ -1347,17 +1391,19 @@
                   type="number"
                   id="bulkProfitInput"
                   class="field-control tabular-nums"
-                  style="width:115px; padding:6px 10px;"
+                  style="width:105px; padding:6px 10px;"
                   min="0"
                   max="500"
                   step="1"
                   placeholder="ربح %"
                 />
-                <button type="button" id="applyBulkProfitBtn" class="chip-btn">تعديل الربح للمحدد</button>
+                <button type="button" id="applyBulkProfitBtn" class="chip-btn">تعديل الربح</button>
+                <select id="bulkBranchSelect" class="field-control" style="width:auto; padding:6px 10px;"></select>
+                <button type="button" id="applyBulkBranchBtn" class="chip-btn">نقل للفرع</button>
               </div>
             </div>
 
-            <input type="search" id="adminProductSearchInput" class="field-control" placeholder="بحث بالاسم أو القسم..." />
+            <input type="search" id="adminProductSearchInput" class="field-control" placeholder="بحث بالاسم أو القسم أو الفرع..." />
             <div id="adminProductsList" class="stack-xs" style="max-height:420px; overflow-y:auto;"></div>
           </div>
 
@@ -1383,13 +1429,13 @@
           </div>
         </div>
 
-        <!-- Admin Tab 2: Site Studio (Phrases, Fonts, Celestial Motion & Menus) -->
+        <!-- Admin Tab 2: Site Studio (Phrases, Fonts, Celestial Motion, Branches & Menus) -->
         <div id="adminTab-studio" class="panel-card stack-md hidden" style="padding:20px;">
           <div class="flex-between" style="border-bottom:1px solid var(--border-hairline); padding-bottom:12px;">
             <div>
-              <h3 style="margin:0; font-size:16px;">استوديو الموقع والتحكم الكامل ✦</h3>
+              <h3 style="margin:0; font-size:16px;">استوديو الموقع والفروع والقوائم ✦</h3>
               <p style="margin:2px 0 0; font-size:11.5px; color:var(--ink-ash);">
-                تحرير العبارات، تغيير الخط والحجم، وإضافة أو إخفاء أو تعديل القوائم والأقسام
+                تحرير العبارات، إدارة فروع المتجر، تغيير الخط والحجم، وإضافة أو إخفاء أو تعديل القوائم والأقسام
               </p>
             </div>
             <button type="button" id="resetStudioBtn" class="pill-btn">استعادة الافتراضي</button>
@@ -1433,7 +1479,25 @@
           </div>
 
           <div class="surface-box stack-sm" style="padding:16px;">
-            <h4 style="margin:0; font-size:14px;">٢. الخط وحجم النص وحركة النجوم والمدارات</h4>
+            <h4 style="margin:0; font-size:14px;">٢. إدارة فروع مدار (إضافة فرع / تعيين فرع افتراضي / تفعيل أو إخفاء)</h4>
+            <form id="studioAddBranchForm" class="grid-3" novalidate>
+              <div>
+                <label for="newBranchNameInput" class="field-label">اسم الفرع</label>
+                <input type="text" id="newBranchNameInput" class="field-control" placeholder="مثال: فرع المدينة المنورة" required />
+              </div>
+              <div>
+                <label for="newBranchCityInput" class="field-label">المدينة / المنطقة</label>
+                <input type="text" id="newBranchCityInput" class="field-control" placeholder="مثال: المدينة المنورة" required />
+              </div>
+              <div style="display:flex; align-items:flex-end;">
+                <button type="submit" class="pill-btn solid" style="width:100%;">+ إضافة فرع</button>
+              </div>
+            </form>
+            <div id="studioBranchesList" class="stack-xs"></div>
+          </div>
+
+          <div class="surface-box stack-sm" style="padding:16px;">
+            <h4 style="margin:0; font-size:14px;">٣. الخط وحجم النص وحركة النجوم والمدارات</h4>
             <div class="grid-4">
               <div>
                 <label for="studioFontSelect" class="field-label">نوع الخط</label>
@@ -1473,7 +1537,7 @@
           </div>
 
           <div class="surface-box stack-sm" style="padding:16px;">
-            <h4 style="margin:0; font-size:14px;">٣. إضافة قوائم جديدة أو إخفاء / إعادة تسمية / حذف القوائم</h4>
+            <h4 style="margin:0; font-size:14px;">٤. إضافة قوائم جديدة أو إخفاء / إعادة تسمية / حذف القوائم</h4>
             <form id="studioAddMenuForm" class="grid-3" novalidate>
               <div>
                 <label for="newMenuNameInput" class="field-label">اسم القائمة الجديدة</label>
@@ -1492,12 +1556,12 @@
         </div>
 
         <!-- Admin Tab 3: Supabase Cloud Config & Status -->
-        <div id="adminTab-cloud" class="panel-card stack-md hidden" style="padding:20px; max-width:760px;">
+        <div id="adminTab-cloud" class="panel-card stack-md hidden" style="padding:20px; max-width:780px;">
           <div class="flex-between" style="border-bottom:1px solid var(--border-hairline); padding-bottom:10px;">
             <div>
-              <h3 style="margin:0; font-size:15px;">ربط Supabase السحابي (لـ 3,000 منتج والصور والطلبات)</h3>
+              <h3 style="margin:0; font-size:15px;">ربط Supabase السحابي (لـ 3,000 منتج والصور والطلبات والفروع)</h3>
               <p style="margin:2px 0 0; font-size:11.5px; color:var(--ink-ash);">
-                عند ضبط Project URL و Anon Key وحاوية Storage يتم رفع الصور والمنتجات والطلبات سحابياً مع بقاء IndexedDB كنسخة احتياطية
+                يدعم الأعمدة الأساسية مع عمود data (jsonb) والتراجع التلقائي عند اختلاف الأعمدة، مع حفظ محلي دائم في IndexedDB و localStorage
               </p>
             </div>
             <span id="supabaseStatusBadge" class="chip-btn">متصل بـ Supabase (madar-media)</span>
@@ -1510,7 +1574,7 @@
             </div>
             <div>
               <label for="supabaseAnonKeyInput" class="field-label">Supabase Anon / Publishable Key</label>
-              <input type="text" id="supabaseAnonKeyInput" class="field-control" dir="ltr" placeholder="Sb_publishable_..." />
+              <input type="text" id="supabaseAnonKeyInput" class="field-control" dir="ltr" placeholder="sb_publishable_..." />
             </div>
             <div>
               <label for="supabaseBucketInput" class="field-label">اسم حاوية التخزين (Storage Bucket)</label>
@@ -1518,10 +1582,16 @@
             </div>
             <div class="flex-row-gap">
               <button type="submit" class="pill-btn solid">حفظ إعدادات Supabase</button>
+              <button type="button" id="uploadAllProductsCloudBtn" class="pill-btn solid">رفع منتجات المتجر إلى السحابة</button>
               <button type="button" id="syncSupabaseNowBtn" class="pill-btn">مزامنة المنتجات من السحابة الآن</button>
               <button type="button" id="clearSupabaseConfigBtn" class="pill-btn">مسح الإعدادات السحابية</button>
             </div>
           </form>
+
+          <div id="cloudDiagnosticBox" class="surface-box stack-xs" style="padding:14px; font-size:12px;">
+            <strong>حالة المزامنة والأعمدة:</strong>
+            <span id="cloudDiagnosticText" style="color:var(--ink-ash);">جاهز للمزامنة أو الرفع الدفعي مع تراجع تلقائي للأعمدة المدعومة.</span>
+          </div>
         </div>
 
         <!-- Admin Tab 4: IBAN Settings -->
@@ -1549,7 +1619,7 @@
         <!-- Admin Tab 5: Orders & Receipts -->
         <div id="adminTab-orders" class="panel-card stack-md hidden" style="padding:20px;">
           <div class="flex-between" style="border-bottom:1px solid var(--border-hairline); padding-bottom:10px;">
-            <h3 style="margin:0; font-size:15px;">الطلبات وإيصالات التحويل</h3>
+            <h3 style="margin:0; font-size:15px;">الطلبات وإيصالات التحويل حسب الفرع</h3>
             <button type="button" id="markAllOrdersReadBtn" class="pill-btn">تحديد الكل كمقروء</button>
           </div>
           <div id="adminOrdersList" class="stack-sm"></div>
@@ -1570,6 +1640,7 @@
 
           <div class="catalog-tools">
             <input type="search" id="catalogSearchInput" class="field-control" placeholder="ابحث عن تيشيرت، قميص، ملابس، فريق..." aria-label="بحث في المنتجات" />
+            <select id="catalogBranchSelect" class="field-control" aria-label="تصفية حسب الفرع" style="min-width:190px;"></select>
             <select id="catalogSortSelect" class="field-control" aria-label="ترتيب المنتجات">
               <option value="default">الترتيب: الأساسي</option>
               <option value="price-asc">السعر: من الأقل إلى الأعلى</option>
@@ -1585,6 +1656,15 @@
         </div>
 
         <div id="subcategoryFilterBar" class="filter-row" style="margin-top:10px;"></div>
+
+        <div id="branchQuickBar" class="branch-bar">
+          <div class="flex-row-gap">
+            <span style="font-size:12px; font-weight:700;">الفرع المختار:</span>
+            <span id="activeBranchBadge" class="chip-btn selected">فرع جدة — الرئيسي</span>
+            <span id="activeBranchCityHint" style="font-size:11.5px; color:var(--ink-ash);">جدة • شحن وتجهيز مباشر</span>
+          </div>
+          <div id="branchQuickChips" class="flex-row-gap"></div>
+        </div>
 
         <div id="productsGrid" class="catalog-grid"></div>
         <div id="paginationBar" class="pagination-bar"></div>
@@ -1625,7 +1705,7 @@
 
       <div id="checkoutStepsIndicator" class="steps-strip hidden">
         <span class="step-badge" data-step-badge="1">١. السلة</span>
-        <span class="step-badge" data-step-badge="2">٢. العنوان</span>
+        <span class="step-badge" data-step-badge="2">٢. الفرع والعنوان</span>
         <span class="step-badge" data-step-badge="3">٣. الآيبان</span>
         <span class="step-badge" data-step-badge="4">٤. الإيصال</span>
         <span class="step-badge" data-step-badge="5">٥. التأكيد</span>
@@ -1679,14 +1759,18 @@
         </div>
       </div>
 
-      <!-- Step 2: Delivery Address -->
+      <!-- Step 2: Branch Selection & Delivery Address -->
       <div id="step2AddressContainer" class="surface-box stack-sm hidden" style="padding:16px;">
         <div class="flex-between" style="border-bottom:1px solid var(--border-hairline); padding-bottom:8px;">
-          <h3 style="margin:0; font-size:14px;">عنوان التوصيل</h3>
+          <h3 style="margin:0; font-size:14px;">الفرع وعنوان التوصيل</h3>
           <button type="button" id="backToStep1Btn" class="chip-btn">رجوع للسلة</button>
         </div>
 
         <form id="addressStepForm" class="stack-sm" novalidate>
+          <div>
+            <label for="checkoutBranchSelect" class="field-label">فرع التجهيز والشحن (الفرع)</label>
+            <select id="checkoutBranchSelect" class="field-control" required></select>
+          </div>
           <div>
             <label for="customerNameInput" class="field-label">الاسم</label>
             <input type="text" id="customerNameInput" class="field-control" required />
@@ -1713,7 +1797,7 @@
             <label for="customerHouseInput" class="field-label">رقم البيت</label>
             <input type="text" id="customerHouseInput" class="field-control tabular-nums" required />
           </div>
-          <button type="submit" class="pill-btn solid" style="width:100%; padding:10px;">تأكيد العنوان</button>
+          <button type="submit" class="pill-btn solid" style="width:100%; padding:10px;">تأكيد الفرع والعنوان</button>
         </form>
       </div>
 
@@ -1721,10 +1805,14 @@
       <div id="step3IbanContainer" class="surface-box stack-sm hidden" style="padding:16px;">
         <div class="flex-between" style="border-bottom:1px solid var(--border-hairline); padding-bottom:8px;">
           <h3 style="margin:0; font-size:14px;">بيانات التحويل البنكي (IBAN)</h3>
-          <button type="button" id="backToStep2Btn" class="chip-btn">رجوع للعنوان</button>
+          <button type="button" id="backToStep2Btn" class="chip-btn">رجوع للفرع والعنوان</button>
         </div>
 
         <div class="panel-card stack-xs" style="padding:14px; font-size:12.5px;">
+          <div class="flex-between">
+            <span style="color:var(--ink-ash);">الفرع المعتمد:</span>
+            <strong id="ibanDisplayBranchText"></strong>
+          </div>
           <div class="flex-between">
             <span style="color:var(--ink-ash);">المبلغ المطلوب:</span>
             <strong id="ibanPayAmountText" class="tabular-nums">0 ر.س</strong>
@@ -1845,6 +1933,7 @@
           <div class="stack-xs">
             <h2 id="detailTitleText" style="margin:0; font-size:18px;"></h2>
             <div id="detailPriceSlot" class="price-line"></div>
+            <p id="detailBranchText" style="margin:0; font-size:12px; font-weight:700; color:var(--ink-charcoal);"></p>
             <p id="detailStockText" style="margin:0; font-size:12px; color:var(--ink-ash);"></p>
           </div>
 
@@ -1914,10 +2003,11 @@
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
     /* =======================================================================
-       1. Constants, Supabase Pre-Config & Full Catalog
+       1. Constants, Supabase Pre-Config, Branches & Full Catalog
        ======================================================================= */
     const MAX_PRODUCTS_CAPACITY = 3000;
     const DEFAULT_PROFIT_MARGIN_PCT = 35;
+    const BULK_UPLOAD_BATCH_SIZE = 25;
 
     const ADMIN_AUTH = Object.freeze({
       email: 'riad111xa@gmail.com',
@@ -1953,12 +2043,19 @@
       celestialMode: 'dynamic'
     });
 
-    /* Pre-configured Madar Supabase credentials with automatic fallback to IndexedDB/localStorage */
+    // Fixed lowercase "sb_publishable_..." key casing
     const DEFAULT_SUPABASE_CONFIG = Object.freeze({
       url: 'https://xttshdwrtitxeedhuszci.supabase.co',
-      anonKey: 'Sb_publishable_Vh8GYnPNRS2Yd3LK5_qQJA_hZzwBdV-',
+      anonKey: 'sb_publishable_Vh8GYnPNRS2Yd3LK5_qQJA_hZzwBdV-',
       bucket: 'madar-media'
     });
+
+    const DEFAULT_BRANCHES = [
+      { id: 'branch-jeddah', name: 'فرع جدة — الرئيسي', city: 'جدة', active: true },
+      { id: 'branch-riyadh', name: 'فرع الرياض', city: 'الرياض', active: true },
+      { id: 'branch-dammam', name: 'فرع الدمام', city: 'الدمام', active: true },
+      { id: 'branch-makkah', name: 'فرع مكة', city: 'مكة المكرمة', active: true }
+    ];
 
     const DEFAULT_MENUS = [
       { id: 'menu-football', name: 'كورة قدم', subcategory: 'تيشيرتات كورة', visible: true },
@@ -2014,78 +2111,80 @@
     ];
 
     const STORAGE_KEYS = {
-      PRODUCTS: 'madar_store_products_v8',
-      ORDERS: 'madar_store_orders_v8',
-      CART: 'madar_store_cart_v8',
-      IBAN: 'madar_store_iban_v8',
-      PROMOS: 'madar_store_promos_v8',
-      APPLIED_PROMO: 'madar_store_applied_promo_v8',
-      GLOBAL_DISCOUNT: 'madar_store_global_discount_v8',
-      CUSTOMERS: 'madar_store_customers_v8',
-      ADMIN_AUTH: 'madar_store_admin_auth_v8',
-      CUSTOMER_EMAIL: 'madar_store_customer_email_v8',
-      PHRASES: 'madar_store_phrases_v8',
-      APPEARANCE: 'madar_store_appearance_v8',
-      MENUS: 'madar_store_menus_v8',
-      SUPABASE_CFG: 'madar_store_supabase_cfg_v8'
+      PRODUCTS: 'madar_store_products_v10',
+      ORDERS: 'madar_store_orders_v10',
+      CART: 'madar_store_cart_v10',
+      IBAN: 'madar_store_iban_v10',
+      PROMOS: 'madar_store_promos_v10',
+      APPLIED_PROMO: 'madar_store_applied_promo_v10',
+      GLOBAL_DISCOUNT: 'madar_store_global_discount_v10',
+      CUSTOMERS: 'madar_store_customers_v10',
+      ADMIN_AUTH: 'madar_store_admin_auth_v10',
+      CUSTOMER_EMAIL: 'madar_store_customer_email_v10',
+      PHRASES: 'madar_store_phrases_v10',
+      APPEARANCE: 'madar_store_appearance_v10',
+      MENUS: 'madar_store_menus_v10',
+      BRANCHES: 'madar_store_branches_v10',
+      ACTIVE_BRANCH: 'madar_store_active_branch_v10',
+      SUPABASE_CFG: 'madar_store_supabase_cfg_v10'
     };
 
-    const IDB_NAME = 'madar_store_idb_v8';
+    const IDB_NAME = 'madar_store_idb_v10';
     const IDB_STORE = 'madar_store_records';
 
     const REQUESTED_JERSEY_SPECS = [
-      { title: 'قميص ليفربول الرسمي للدوري', baseCost: 115, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أبيض'] },
-      { title: 'قميص بايرن ميونخ للرجال والنساء', baseCost: 27, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['فري سايز', 'XS', 'S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أبيض'] },
-      { title: 'قميص منتخب سوريا لكرة القدم', baseCost: 24, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'], colors: ['أخضر', 'أبيض'] },
-      { title: 'قميص مانشستر يونايتد ريترو أحمر 2026', baseCost: 45, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أسود'] },
-      { title: 'قميص برشلونة الجديد 2026', baseCost: 36, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أزرق', 'أحمر'] },
-      { title: 'قميص نادي الاتحاد', baseCost: 37, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أصفر', 'أسود'] },
-      { title: 'قميص النادي الأهلي', baseCost: 37, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أخضر', 'أبيض'] },
-      { title: 'قميص نادي النصر', baseCost: 40, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أصفر', 'أزرق'] },
-      { title: 'قميص نادي الهلال', baseCost: 37, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أزرق', 'أبيض'] },
-      { title: 'قميص ميلان الكلاسيكي', baseCost: 25, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أسود'] },
-      { title: 'قميص منتخب البرتغال', baseCost: 28, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أخضر'] },
-      { title: 'قميص ريال مدريد', baseCost: 30, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أبيض', 'أسود'] },
-      { title: 'قميص روما الكلاسيكي', baseCost: 38, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'ذهبي'] },
-      { title: 'قميص آرسنال الكلاسيكي', baseCost: 30, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أبيض'] },
-      { title: 'قميص منتخب فرنسا الكلاسيكي', baseCost: 33, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أزرق', 'أبيض'] },
-      { title: 'قميص إنتر ميلان', baseCost: 28, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أزرق', 'أسود'] },
-      { title: 'قميص المنتخب السعودي', baseCost: 30, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أخضر', 'أبيض'] },
-      { title: 'قميص نادي الشباب', baseCost: 37, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أبيض', 'أسود'] },
-      { title: 'قميص يوفنتوس الكلاسيكي', baseCost: 50, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أبيض', 'أسود'] },
-      { title: 'قميص وست هام الجديد', baseCost: 25, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['عنابي', 'أزرق'] },
-      { title: 'قميص منتخب اليابان', baseCost: 30, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أزرق', 'أبيض'] },
-      { title: 'قميص نادي ديبورتيفو باليستينو 2026', baseCost: 30, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أخضر', 'أحمر'] },
-      { title: 'قميص منتخب إيطاليا الرسمي', baseCost: 35, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أزرق', 'أبيض'] },
-      { title: 'قميص نادي نيوكاسل', baseCost: 50, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أسود', 'أبيض'] },
-      { title: 'قميص منتخب إسبانيا', baseCost: 35, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أصفر'] },
-      { title: 'قميص بايرن ميونخ', baseCost: 37, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أبيض'] },
-      { title: 'قميص ميسي الخاص', baseCost: 50, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['وردي', 'أسود'] },
-      { title: 'قميص إنتر ميلان الكلاسيكي', baseCost: 37, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أزرق', 'أسود'] }
+      { title: 'قميص ليفربول الرسمي للدوري', baseCost: 115, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع جدة — الرئيسي', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أبيض'] },
+      { title: 'قميص بايرن ميونخ للرجال والنساء', baseCost: 27, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الرياض', sizes: ['فري سايز', 'XS', 'S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أبيض'] },
+      { title: 'قميص منتخب سوريا لكرة القدم', baseCost: 24, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الدمام', sizes: ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'], colors: ['أخضر', 'أبيض'] },
+      { title: 'قميص مانشستر يونايتد ريترو أحمر 2026', baseCost: 45, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع جدة — الرئيسي', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أسود'] },
+      { title: 'قميص برشلونة الجديد 2026', baseCost: 36, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الرياض', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أزرق', 'أحمر'] },
+      { title: 'قميص نادي الاتحاد', baseCost: 37, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع جدة — الرئيسي', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أصفر', 'أسود'] },
+      { title: 'قميص النادي الأهلي', baseCost: 37, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع جدة — الرئيسي', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أخضر', 'أبيض'] },
+      { title: 'قميص نادي النصر', baseCost: 40, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الرياض', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أصفر', 'أزرق'] },
+      { title: 'قميص نادي الهلال', baseCost: 37, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الرياض', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أزرق', 'أبيض'] },
+      { title: 'قميص ميلان الكلاسيكي', baseCost: 25, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الدمام', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أسود'] },
+      { title: 'قميص منتخب البرتغال', baseCost: 28, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع مكة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أخضر'] },
+      { title: 'قميص ريال مدريد', baseCost: 30, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع جدة — الرئيسي', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أبيض', 'أسود'] },
+      { title: 'قميص روما الكلاسيكي', baseCost: 38, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الدمام', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'ذهبي'] },
+      { title: 'قميص آرسنال الكلاسيكي', baseCost: 30, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الرياض', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أبيض'] },
+      { title: 'قميص منتخب فرنسا الكلاسيكي', baseCost: 33, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع مكة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أزرق', 'أبيض'] },
+      { title: 'قميص إنتر ميلان', baseCost: 28, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الدمام', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أزرق', 'أسود'] },
+      { title: 'قميص المنتخب السعودي', baseCost: 30, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الرياض', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أخضر', 'أبيض'] },
+      { title: 'قميص نادي الشباب', baseCost: 37, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الرياض', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أبيض', 'أسود'] },
+      { title: 'قميص يوفنتوس الكلاسيكي', baseCost: 50, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع جدة — الرئيسي', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أبيض', 'أسود'] },
+      { title: 'قميص وست هام الجديد', baseCost: 25, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الدمام', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['عنابي', 'أزرق'] },
+      { title: 'قميص منتخب اليابان', baseCost: 30, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع مكة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أزرق', 'أبيض'] },
+      { title: 'قميص نادي ديبورتيفو باليستينو 2026', baseCost: 30, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع جدة — الرئيسي', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أخضر', 'أحمر'] },
+      { title: 'قميص منتخب إيطاليا الرسمي', baseCost: 35, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الرياض', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أزرق', 'أبيض'] },
+      { title: 'قميص نادي نيوكاسل', baseCost: 50, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الدمام', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أسود', 'أبيض'] },
+      { title: 'قميص منتخب إسبانيا', baseCost: 35, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع مكة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أصفر'] },
+      { title: 'قميص بايرن ميونخ', baseCost: 37, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الرياض', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أحمر', 'أبيض'] },
+      { title: 'قميص ميسي الخاص', baseCost: 50, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع جدة — الرئيسي', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['وردي', 'أسود'] },
+      { title: 'قميص إنتر ميلان الكلاسيكي', baseCost: 37, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع مكة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أزرق', 'أسود'] }
     ];
 
     const RESTORED_APPAREL_SPECS = [
-      { title: 'تيشيرت مدار الفلكي القطني للرجال', baseCost: 90, category: 'رجال', subcategory: 'تيشيرتات رجالية', sizes: ALL_SIZES.slice(), colors: ['أسود', 'أبيض', 'رمادي'] },
-      { title: 'هودي مدار المداري بقبعة للرجال', baseCost: 140, category: 'رجال', subcategory: 'تيشيرتات رجالية', sizes: ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'], colors: ['أسود', 'رمادي'] },
-      { title: 'بنطال مدار الكلاسيكي للرجال', baseCost: 125, category: 'رجال', subcategory: 'تيشيرتات رجالية', sizes: ['S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'XXXXL'], colors: ['أسود', 'كحلي'] },
-      { title: 'جاكيت مدار الليلي الخفيف للرجال', baseCost: 165, category: 'رجال', subcategory: 'تيشيرتات رجالية', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أسود', 'أبيض'] },
-      { title: 'تيشيرت نجم مدار اليومي للرجال', baseCost: 85, category: 'رجال', subcategory: 'تيشيرتات رجالية', sizes: ['فري سايز', 'S', 'M', 'L', 'XL', 'XXL'], colors: ['أبيض', 'أسود'] },
-      { title: 'سروال تدريب مدار المريح للرجال', baseCost: 110, category: 'رجال', subcategory: 'تيشيرتات رجالية', sizes: ['M', 'L', 'XL', 'XXL', 'XXXL'], colors: ['رمادي', 'أسود'] },
+      { title: 'تيشيرت مدار الفلكي القطني للرجال', baseCost: 90, category: 'رجال', subcategory: 'تيشيرتات رجالية', branch: 'فرع جدة — الرئيسي', sizes: ALL_SIZES.slice(), colors: ['أسود', 'أبيض', 'رمادي'] },
+      { title: 'هودي مدار المداري بقبعة للرجال', baseCost: 140, category: 'رجال', subcategory: 'تيشيرتات رجالية', branch: 'فرع الرياض', sizes: ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'], colors: ['أسود', 'رمادي'] },
+      { title: 'بنطال مدار الكلاسيكي للرجال', baseCost: 125, category: 'رجال', subcategory: 'تيشيرتات رجالية', branch: 'فرع الدمام', sizes: ['S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'XXXXL'], colors: ['أسود', 'كحلي'] },
+      { title: 'جاكيت مدار الليلي الخفيف للرجال', baseCost: 165, category: 'رجال', subcategory: 'تيشيرتات رجالية', branch: 'فرع جدة — الرئيسي', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أسود', 'أبيض'] },
+      { title: 'تيشيرت نجم مدار اليومي للرجال', baseCost: 85, category: 'رجال', subcategory: 'تيشيرتات رجالية', branch: 'فرع مكة', sizes: ['فري سايز', 'S', 'M', 'L', 'XL', 'XXL'], colors: ['أبيض', 'أسود'] },
+      { title: 'سروال تدريب مدار المريح للرجال', baseCost: 110, category: 'رجال', subcategory: 'تيشيرتات رجالية', branch: 'فرع الرياض', sizes: ['M', 'L', 'XL', 'XXL', 'XXXL'], colors: ['رمادي', 'أسود'] },
 
-      { title: 'قميص مدار الحريري الأنيق للنساء', baseCost: 120, category: 'نساء', subcategory: 'قمصان نسائية', sizes: ['فري سايز', 'XS', 'S', 'M', 'L', 'XL', 'XXL'], colors: ['أبيض', 'أسود'] },
-      { title: 'عباية مدار الفلكية الانسيابية للنساء', baseCost: 185, category: 'نساء', subcategory: 'قمصان نسائية', sizes: ['فري سايز', 'S', 'M', 'L', 'XL'], colors: ['أسود', 'رمادي'] },
-      { title: 'بلوزة هلال مدار الناعمة للنساء', baseCost: 105, category: 'نساء', subcategory: 'قمصان نسائية', sizes: ['فري سايز', 'XS', 'S', 'M', 'L', 'XL'], colors: ['أبيض', 'وردي'] },
-      { title: 'بنطال مدار الواسع للنساء', baseCost: 130, category: 'نساء', subcategory: 'قمصان نسائية', sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], colors: ['أسود', 'أبيض'] },
-      { title: 'طقم مدار الصباحي للنساء', baseCost: 160, category: 'نساء', subcategory: 'قمصان نسائية', sizes: ['فري سايز', 'S', 'M', 'L', 'XL'], colors: ['أبيض', 'رمادي'] },
-      { title: 'معطف مدار الشتوي للنساء', baseCost: 195, category: 'نساء', subcategory: 'قمصان نسائية', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أسود', 'بيج'] },
+      { title: 'قميص مدار الحريري الأنيق للنساء', baseCost: 120, category: 'نساء', subcategory: 'قمصان نسائية', branch: 'فرع جدة — الرئيسي', sizes: ['فري سايز', 'XS', 'S', 'M', 'L', 'XL', 'XXL'], colors: ['أبيض', 'أسود'] },
+      { title: 'عباية مدار الفلكية الانسيابية للنساء', baseCost: 185, category: 'نساء', subcategory: 'قمصان نسائية', branch: 'فرع مكة', sizes: ['فري سايز', 'S', 'M', 'L', 'XL'], colors: ['أسود', 'رمادي'] },
+      { title: 'بلوزة هلال مدار الناعمة للنساء', baseCost: 105, category: 'نساء', subcategory: 'قمصان نسائية', branch: 'فرع الرياض', sizes: ['فري سايز', 'XS', 'S', 'M', 'L', 'XL'], colors: ['أبيض', 'وردي'] },
+      { title: 'بنطال مدار الواسع للنساء', baseCost: 130, category: 'نساء', subcategory: 'قمصان نسائية', branch: 'فرع الدمام', sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], colors: ['أسود', 'أبيض'] },
+      { title: 'طقم مدار الصباحي للنساء', baseCost: 160, category: 'نساء', subcategory: 'قمصان نسائية', branch: 'فرع جدة — الرئيسي', sizes: ['فري سايز', 'S', 'M', 'L', 'XL'], colors: ['أبيض', 'رمادي'] },
+      { title: 'معطف مدار الشتوي للنساء', baseCost: 195, category: 'نساء', subcategory: 'قمصان نسائية', branch: 'فرع الرياض', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أسود', 'بيج'] },
 
-      { title: 'شورت مدار الرياضي لكرة القدم', baseCost: 65, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أسود', 'أبيض'] },
-      { title: 'جوارب مدار الكروية عالية الأداء', baseCost: 35, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', sizes: ['فري سايز', 'M', 'L', 'XL'], colors: ['أبيض', 'أسود'] },
+      { title: 'شورت مدار الرياضي لكرة القدم', baseCost: 65, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع جدة — الرئيسي', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['أسود', 'أبيض'] },
+      { title: 'جوارب مدار الكروية عالية الأداء', baseCost: 35, category: 'كورة قدم', subcategory: 'تيشيرتات كورة', branch: 'فرع الدمام', sizes: ['فري سايز', 'M', 'L', 'XL'], colors: ['أبيض', 'أسود'] },
 
-      { title: 'حقيبة مدار الجلدية الفلكية', baseCost: 170, category: 'إكسسوارات', subcategory: 'إكسسوارات مدار', sizes: ['فري سايز'], colors: ['أسود', 'أبيض'] },
-      { title: 'قبعة مدار الفلكية المطرزة', baseCost: 60, category: 'إكسسوارات', subcategory: 'إكسسوارات مدار', sizes: ['فري سايز'], colors: ['أسود', 'رمادي'] },
-      { title: 'وشاح مدار الكلاسيكي', baseCost: 80, category: 'إكسسوارات', subcategory: 'إكسسوارات مدار', sizes: ['فري سايز'], colors: ['أسود', 'أبيض'] },
-      { title: 'محفظة مدار الأنيقة', baseCost: 70, category: 'إكسسوارات', subcategory: 'إكسسوارات مدار', sizes: ['فري سايز'], colors: ['أسود', 'رمادي'] }
+      { title: 'حقيبة مدار الجلدية الفلكية', baseCost: 170, category: 'إكسسوارات', subcategory: 'إكسسوارات مدار', branch: 'فرع جدة — الرئيسي', sizes: ['فري سايز'], colors: ['أسود', 'أبيض'] },
+      { title: 'قبعة مدار الفلكية المطرزة', baseCost: 60, category: 'إكسسوارات', subcategory: 'إكسسوارات مدار', branch: 'فرع مكة', sizes: ['فري سايز'], colors: ['أسود', 'رمادي'] },
+      { title: 'وشاح مدار الكلاسيكي', baseCost: 80, category: 'إكسسوارات', subcategory: 'إكسسوارات مدار', branch: 'فرع الرياض', sizes: ['فري سايز'], colors: ['أسود', 'أبيض'] },
+      { title: 'محفظة مدار الأنيقة', baseCost: 70, category: 'إكسسوارات', subcategory: 'إكسسوارات مدار', branch: 'فرع الدمام', sizes: ['فري سايز'], colors: ['أسود', 'رمادي'] }
     ];
 
     function createInitialCatalog() {
@@ -2095,6 +2194,7 @@
         title: spec.title,
         category: spec.category,
         subcategory: spec.subcategory,
+        branch: spec.branch || DEFAULT_BRANCHES[0].name,
         baseCost: spec.baseCost,
         profitMarginPercent: DEFAULT_PROFIT_MARGIN_PCT,
         discountPercent: 0,
@@ -2395,6 +2495,8 @@
     const initPhrases = readLocal(STORAGE_KEYS.PHRASES, null);
     const initAppearance = readLocal(STORAGE_KEYS.APPEARANCE, null);
     const initMenus = readLocal(STORAGE_KEYS.MENUS, null);
+    const initBranches = readLocal(STORAGE_KEYS.BRANCHES, null);
+    const initActiveBranch = readLocal(STORAGE_KEYS.ACTIVE_BRANCH, null);
     const initSupabaseCfg = readLocal(STORAGE_KEYS.SUPABASE_CFG, null);
 
     const state = {
@@ -2406,6 +2508,8 @@
       phrases: Object.assign({}, DEFAULT_PHRASES, (initPhrases && typeof initPhrases === 'object') ? initPhrases : {}),
       appearance: Object.assign({}, DEFAULT_APPEARANCE, (initAppearance && typeof initAppearance === 'object') ? initAppearance : {}),
       menus: Array.isArray(initMenus) && initMenus.length > 0 ? initMenus : DEFAULT_MENUS.map((m) => Object.assign({}, m)),
+      branches: Array.isArray(initBranches) && initBranches.length > 0 ? initBranches : DEFAULT_BRANCHES.map((b) => Object.assign({}, b)),
+      activeBranchName: String(initActiveBranch || DEFAULT_BRANCHES[0].name).trim(),
       supabaseConfig: Object.assign({}, DEFAULT_SUPABASE_CONFIG, (initSupabaseCfg && typeof initSupabaseCfg === 'object') ? initSupabaseCfg : {}),
       cart: readLocal(STORAGE_KEYS.CART, []),
       orders: readLocal(STORAGE_KEYS.ORDERS, []),
@@ -2415,6 +2519,7 @@
 
       selectedCategory: 'الكل',
       selectedSubcategory: 'الكل',
+      catalogBranchFilter: 'الكل',
       searchQuery: '',
       sortBy: 'default',
       page: 1,
@@ -2434,7 +2539,7 @@
       guideSize: 'M',
 
       checkoutStep: 'bag',
-      shipping: { name: '', phone: '', email: '', city: '', district: '', house: '' },
+      shipping: { name: '', phone: '', email: '', city: '', district: '', house: '', branch: DEFAULT_BRANCHES[0].name },
       receiptDataUrl: '',
       receiptBlob: null,
       receiptName: '',
@@ -2447,6 +2552,129 @@
     if (!Array.isArray(state.customers)) state.customers = [];
 
     let supabaseClient = null;
+    let isBulkUploading = false;
+
+    const dom = {};
+
+    function cacheDom() {
+      const ids = [
+        'toastBanner', 'fixedTopPoemText', 'brandHomeLink', 'desktopCategoryNav',
+        'mobileCategoryNav', 'dynamicCatalogCategoryButtons', 'openSizeGuideBtn',
+        'customerAccountNavBtn', 'openBagBtn', 'bagCountBadge', 'adminPanelNavBtn',
+        'authToggleBtn', 'mobileMenuBtn', 'mobileNavDrawer', 'heroBadgeText',
+        'heroDeliveryBadge', 'heroMainPhraseText', 'heroSubtitleText', 'heroSizeGuideBtn',
+        'termsNoRefundParagraph', 'termsReturnWindowParagraph', 'confirmedDeliveryAlertBox',
+        'customerAccountSection', 'customerSessionEmailLabel', 'customerProfileForm',
+        'profileNameInput', 'profilePhoneInput', 'profileBranchSelect', 'profileCityInput',
+        'profileDistrictInput', 'profileHouseInput', 'customerOrdersList', 'adminPanelSection',
+        'adminCapacityCounterText', 'adminActiveBranchLabel', 'adminUnreadCountBadge',
+        'adminStorageStatsText', 'adminCloudStatusInline', 'adminSyncFeedbackBox',
+        'productsTabUploadCloudBtn', 'globalDiscountChip', 'globalStoreDiscountInput',
+        'saveGlobalDiscountBtn', 'clearGlobalDiscountBtn', 'productFormTitle',
+        'resetProductFormBtn', 'adminProductForm', 'editingProductId', 'prodTitleInput',
+        'prodCategorySelect', 'prodSubcategoryInput', 'prodBranchSelect', 'prodBaseCostInput',
+        'prodProfitPctInput', 'prodDiscountPctInput', 'prodStockCountInput',
+        'prodCalculatedPriceText', 'prodFinalPricePreviewText', 'prodColorsInput',
+        'prodImageFileInput', 'prodImageCompressionInfo', 'prodSizesSelector',
+        'selectAllSizesBtn', 'clearAllSizesBtn', 'prodSoldOutCheckbox',
+        'prodHiddenCheckbox', 'selectedProductsBadge', 'selectShownProductsBtn',
+        'clearShownSelectionBtn', 'bulkDiscountInput', 'applyBulkDiscountBtn',
+        'removeBulkDiscountBtn', 'bulkProfitInput', 'applyBulkProfitBtn',
+        'bulkBranchSelect', 'applyBulkBranchBtn', 'adminProductSearchInput',
+        'adminProductsList', 'adminPromoForm', 'promoCodeInput', 'promoPercentInput',
+        'adminPromoList', 'resetStudioBtn', 'studioPhrasesForm', 'studioTopPoemInput',
+        'studioHeroPhraseInput', 'studioDeliveryAlertInput', 'studioHeroBadgeInput',
+        'studioTermsNoRefundInput', 'studioTermsReturnWindowInput', 'studioAddBranchForm',
+        'newBranchNameInput', 'newBranchCityInput', 'studioBranchesList', 'studioFontSelect',
+        'studioScaleSelect', 'studioWeightSelect', 'studioCelestialSelect',
+        'studioAddMenuForm', 'newMenuNameInput', 'newMenuSubcatInput', 'studioMenusList',
+        'supabaseStatusBadge', 'supabaseConfigForm', 'supabaseUrlInput',
+        'supabaseAnonKeyInput', 'supabaseBucketInput', 'uploadAllProductsCloudBtn',
+        'syncSupabaseNowBtn', 'clearSupabaseConfigBtn', 'cloudDiagnosticBox',
+        'cloudDiagnosticText', 'adminIbanForm', 'ibanBankInput', 'ibanBeneficiaryInput',
+        'ibanCodeInput', 'adminOrdersList', 'markAllOrdersReadBtn', 'catalogHeading',
+        'catalogSummaryLine', 'catalogSearchInput', 'catalogBranchSelect',
+        'catalogSortSelect', 'categoryFilterBar', 'subcategoryFilterBar',
+        'activeBranchBadge', 'activeBranchCityHint', 'branchQuickChips',
+        'productsGrid', 'paginationBar', 'footerYear', 'bagBackdrop',
+        'bagDrawer', 'closeBagBtn', 'checkoutStepsIndicator', 'cartPoemBanner',
+        'cartPoemLine', 'step1CartContainer', 'bagItemsContainer', 'bagSummaryBox',
+        'bagPromoInput', 'applyBagPromoBtn', 'bagPromoAppliedRow', 'bagPromoAppliedText',
+        'clearBagPromoBtn', 'bagSubtotalBeforeDiscountText', 'bagBulkDiscountLineRow',
+        'bagBulkDiscountLabelText', 'bagBulkDiscountAmountText', 'bagDiscountLineRow',
+        'bagDiscountLabelText', 'bagDiscountAmountText', 'bagFinalTotalText',
+        'confirmOrderStep1Btn', 'step2AddressContainer', 'backToStep1Btn',
+        'addressStepForm', 'checkoutBranchSelect', 'customerNameInput',
+        'customerPhoneInput', 'customerEmailCheckoutInput', 'customerCityInput',
+        'customerDistrictInput', 'customerHouseInput', 'step3IbanContainer',
+        'backToStep2Btn', 'ibanDisplayBranchText', 'ibanPayAmountText',
+        'ibanDisplayBankText', 'ibanDisplayBeneficiaryText', 'ibanDisplayCodeText',
+        'copyIbanBtn', 'acceptTermsBeforePayCheckbox', 'transferredStep3Btn',
+        'step4ReceiptContainer', 'backToStep3Btn', 'receiptStep4Form',
+        'transferReceiptFileInput', 'receiptCompressionInfo', 'receiptPreviewBox',
+        'receiptPreviewImg', 'receiptPreviewPdf', 'step5ConfirmedContainer',
+        'copyConfirmedOrderIdBtn', 'confirmedOrderIdText', 'sendOrderWhatsappBtn',
+        'confirmedOrderSummaryBox', 'confirmedGenerosityPoem', 'closeAfterConfirmBtn',
+        'productDetailModal', 'detailCategoryText', 'closeProductDetailBtn',
+        'detailVisualSlot', 'detailTitleText', 'detailPriceSlot', 'detailBranchText',
+        'detailStockText', 'detailOpenGuideBtn', 'detailSizeChips', 'detailColorChips',
+        'detailAddToBagBtn', 'sizeGuideModal', 'closeSizeGuideBtn', 'sizeGuideList',
+        'chosenGuideSizeLabel', 'confirmGuideSizeBtn', 'loginModal',
+        'closeLoginModalBtn', 'loginForm', 'loginEmailInput',
+        'loginPasswordInput', 'loginErrorMessage'
+      ];
+      ids.forEach((id) => {
+        dom[id] = document.getElementById(id);
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      if (!dom.toastBanner) return;
+      dom.toastBanner.textContent = String(msg || '');
+      dom.toastBanner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        if (dom.toastBanner) dom.toastBanner.classList.add('hidden');
+      }, 3000);
+    }
+
+    function setSyncFeedback(message, persistVisible = true) {
+      const text = String(message || '').trim();
+      if (dom.cloudDiagnosticText && text) {
+        dom.cloudDiagnosticText.textContent = text;
+      }
+      if (dom.adminSyncFeedbackBox) {
+        if (!text || !persistVisible) {
+          dom.adminSyncFeedbackBox.classList.add('hidden');
+          dom.adminSyncFeedbackBox.textContent = '';
+        } else {
+          dom.adminSyncFeedbackBox.textContent = text;
+          dom.adminSyncFeedbackBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    function isSoldOut(p) {
+      return !p || Boolean(p.soldOut) || Number(p.stock ?? 0) <= 0;
+    }
+
+    function getActiveBranches() {
+      const list = (state.branches || []).filter((b) => b && b.active !== false && String(b.name || '').trim());
+      return list.length > 0 ? list : DEFAULT_BRANCHES.map((b) => Object.assign({}, b));
+    }
+
+    function ensureValidActiveBranch() {
+      const activeList = getActiveBranches();
+      const exists = activeList.some((b) => b.name === state.activeBranchName);
+      if (!exists) {
+        state.activeBranchName = activeList[0].name;
+        persistState(STORAGE_KEYS.ACTIVE_BRANCH, state.activeBranchName);
+      }
+      if (!state.shipping.branch || !activeList.some((b) => b.name === state.shipping.branch)) {
+        state.shipping.branch = state.activeBranchName;
+      }
+    }
 
     function rebuildSupabaseClient() {
       const cfg = state.supabaseConfig || DEFAULT_SUPABASE_CONFIG;
@@ -2486,6 +2714,313 @@
       if (inline) inline.textContent = label;
     }
 
+    /* =======================================================================
+       4B. Supabase Schema-Aligned Sync, Flexible data (jsonb) & Batch Upload
+       ======================================================================= */
+    function buildProductPayload(product, mode = 'full') {
+      const profitPct = getProductProfitMargin(product);
+      const unitPrice = computeFinalUnitPriceSar(product, state.globalDiscountPercent);
+      const serializedData = {
+        id: product.id,
+        title: product.title,
+        category: product.category,
+        subcategory: product.subcategory || product.category,
+        branch: product.branch || state.activeBranchName,
+        baseCost: Number(product.baseCost || 0),
+        profitMarginPercent: profitPct,
+        discountPercent: normalizePercent(product.discountPercent),
+        stock: Number(product.stock || 0),
+        soldOut: Boolean(product.soldOut),
+        hidden: Boolean(product.hidden),
+        sizes: Array.isArray(product.sizes) ? product.sizes.slice() : ['فري سايز'],
+        colors: Array.isArray(product.colors) ? product.colors.slice() : ['أسود'],
+        imageDataUrl: product.imageDataUrl || '',
+        artSeed: Number(product.artSeed || 1)
+      };
+
+      const baseRow = {
+        id: product.id,
+        name: product.title,
+        category: product.category,
+        price: unitPrice,
+        image_url: product.imageDataUrl || '',
+        description: product.subcategory || product.category,
+        stock: Number(product.stock || 0)
+      };
+
+      if (mode === 'full') {
+        return Object.assign({}, baseRow, {
+          base_cost: Number(product.baseCost || 0),
+          margin_percent: profitPct,
+          data: serializedData
+        });
+      }
+
+      if (mode === 'without_data') {
+        return Object.assign({}, baseRow, {
+          base_cost: Number(product.baseCost || 0),
+          margin_percent: profitPct
+        });
+      }
+
+      // Minimal core columns guaranteed across standard tables
+      return baseRow;
+    }
+
+    function isMissingColumnError(err) {
+      const msg = String((err && (err.message || err.details || err.hint)) || '').toLowerCase();
+      return (
+        msg.includes('column') ||
+        msg.includes('schema cache') ||
+        msg.includes('pgrst204') ||
+        msg.includes('42703')
+      );
+    }
+
+    async function upsertRowsWithColumnFallback(rows, fullProducts) {
+      const modes = ['full', 'without_data', 'core'];
+      let lastError = null;
+
+      for (const mode of modes) {
+        const mapped = fullProducts.map((p) => buildProductPayload(p, mode));
+        const { error } = await supabaseClient
+          .from('products')
+          .upsert(mapped, { onConflict: 'id' });
+
+        if (!error) {
+          return { ok: true, modeUsed: mode, error: null };
+        }
+
+        lastError = error;
+        if (!isMissingColumnError(error)) {
+          break;
+        }
+      }
+
+      return {
+        ok: false,
+        modeUsed: null,
+        error: lastError || new Error('تعذر حفظ المنتجات في جدول products')
+      };
+    }
+
+    async function syncProductToSupabase(product) {
+      if (!product) return { ok: false, skipped: true, message: 'منتج غير صالح' };
+      if (!isCloudReady()) {
+        return {
+          ok: false,
+          skipped: true,
+          message: 'تم الحفظ محلياً (IndexedDB + localStorage) — إعدادات السحابة غير مفعلة'
+        };
+      }
+
+      const res = await upsertRowsWithColumnFallback([product], [product]);
+      if (!res.ok) {
+        const errMsg = `فشل رفع المنتج "${product.title}" إلى Supabase: ${res.error.message || 'خطأ في الأعمدة أو الصلاحيات'}`;
+        setSyncFeedback(errMsg, true);
+        showToast(errMsg);
+        throw new Error(errMsg);
+      }
+
+      const modeNote =
+        res.modeUsed === 'full'
+          ? 'مع عمود data (jsonb) والأعمدة الأساسية'
+          : res.modeUsed === 'without_data'
+            ? 'بالأعمدة الأساسية (بدون عمود data)'
+            : 'بالأعمدة الجوهرية (id, name, category, price, image_url, description, stock)';
+
+      const okMsg = `تمت مزامنة "${product.title}" مع Supabase (${modeNote})`;
+      setSyncFeedback(okMsg, false);
+      return { ok: true, modeUsed: res.modeUsed, message: okMsg };
+    }
+
+    function mapCloudRowToProduct(row, idx) {
+      const jsonData = row && typeof row.data === 'object' && row.data !== null ? row.data : {};
+      const baseCost = Number(
+        jsonData.baseCost !== undefined
+          ? jsonData.baseCost
+          : (row.base_cost !== undefined && row.base_cost !== null ? row.base_cost : (row.price || 0))
+      );
+      const marginPct = normalizeProfitMargin(
+        jsonData.profitMarginPercent !== undefined
+          ? jsonData.profitMarginPercent
+          : (row.margin_percent !== undefined && row.margin_percent !== null ? row.margin_percent : DEFAULT_PROFIT_MARGIN_PCT)
+      );
+      const computedProfit = computePriceWithProfitSar(baseCost, marginPct);
+      const cloudPrice = Number(row.price || computedProfit);
+      const derivedDisc =
+        jsonData.discountPercent !== undefined
+          ? normalizePercent(jsonData.discountPercent)
+          : (computedProfit > 0 && cloudPrice < computedProfit
+              ? normalizePercent(Math.round(((computedProfit - cloudPrice) / computedProfit) * 100))
+              : 0);
+
+      const stockVal = Number(
+        jsonData.stock !== undefined ? jsonData.stock : (row.stock !== undefined && row.stock !== null ? row.stock : 15)
+      );
+
+      return {
+        id: String(row.id || jsonData.id || `MDR-CLOUD-${idx + 1}`),
+        title: String(row.name || jsonData.title || 'منتج مدار'),
+        category: String(row.category || jsonData.category || 'كورة قدم'),
+        subcategory: String(jsonData.subcategory || row.description || row.category || 'تيشيرتات كورة'),
+        branch: String(jsonData.branch || state.activeBranchName || DEFAULT_BRANCHES[0].name),
+        baseCost,
+        profitMarginPercent: marginPct,
+        discountPercent: derivedDisc,
+        stock: stockVal,
+        soldOut: jsonData.soldOut !== undefined ? Boolean(jsonData.soldOut) : stockVal <= 0,
+        hidden: jsonData.hidden !== undefined ? Boolean(jsonData.hidden) : false,
+        sizes: Array.isArray(jsonData.sizes) && jsonData.sizes.length ? jsonData.sizes.slice() : ALL_SIZES.slice(0, 6),
+        colors: Array.isArray(jsonData.colors) && jsonData.colors.length ? jsonData.colors.slice() : ['أسود', 'أبيض'],
+        imageDataUrl: String(jsonData.imageDataUrl || row.image_url || ''),
+        artSeed: Number(jsonData.artSeed || idx + 1)
+      };
+    }
+
+    /**
+     * Fetches products from Supabase and distinguishes:
+     * - { status: 'not_configured' }
+     * - { status: 'error', error } (never treated as empty cloud!)
+     * - { status: 'empty', products: [] } (true empty table)
+     * - { status: 'ok', products: [...] }
+     */
+    async function fetchProductsFromSupabase() {
+      if (!isCloudReady()) {
+        return { status: 'not_configured', products: [], error: null };
+      }
+
+      let res = await supabaseClient
+        .from('products')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (res.error && String(res.error.message || '').toLowerCase().includes('created_at')) {
+        res = await supabaseClient.from('products').select('*');
+      }
+
+      if (res.error) {
+        return {
+          status: 'error',
+          products: [],
+          error: res.error
+        };
+      }
+
+      const rows = Array.isArray(res.data) ? res.data : [];
+      if (rows.length === 0) {
+        return { status: 'empty', products: [], error: null };
+      }
+
+      return {
+        status: 'ok',
+        products: rows.map((row, idx) => mapCloudRowToProduct(row, idx)),
+        error: null
+      };
+    }
+
+    async function uploadAllStoreProductsToCloud() {
+      if (isBulkUploading) return;
+      if (!isCloudReady()) {
+        const msg = 'يرجى ضبط إعدادات Supabase أولاً — تم الإبقاء على النسخة المحلية في IndexedDB و localStorage';
+        setSyncFeedback(msg, true);
+        showToast(msg);
+        return;
+      }
+
+      const list = (state.products || []).slice(0, MAX_PRODUCTS_CAPACITY);
+      if (list.length === 0) {
+        showToast('لا توجد منتجات لرفعها');
+        return;
+      }
+
+      isBulkUploading = true;
+      if (dom.uploadAllProductsCloudBtn) dom.uploadAllProductsCloudBtn.disabled = true;
+      if (dom.productsTabUploadCloudBtn) dom.productsTabUploadCloudBtn.disabled = true;
+
+      let uploadedCount = 0;
+      let detectedMode = 'full';
+
+      try {
+        for (let i = 0; i < list.length; i += BULK_UPLOAD_BATCH_SIZE) {
+          const batch = list.slice(i, i + BULK_UPLOAD_BATCH_SIZE);
+          setSyncFeedback(
+            `جاري رفع منتجات المتجر إلى السحابة... (${Math.min(i + batch.length, list.length)} / ${list.length})`,
+            true
+          );
+
+          const batchRes = await upsertRowsWithColumnFallback(batch, batch);
+          if (!batchRes.ok) {
+            const errMsg = `توقف الرفع عند الدفعة (${i + 1} - ${Math.min(i + batch.length, list.length)}): ${batchRes.error.message || 'خطأ في جدول products أو السياسات'} — تم رفع ${uploadedCount} منتج حتى الآن`;
+            setSyncFeedback(errMsg, true);
+            showToast(errMsg);
+            return;
+          }
+
+          if (batchRes.modeUsed) detectedMode = batchRes.modeUsed;
+          uploadedCount += batch.length;
+        }
+
+        const doneMsg = `تم رفع جميع منتجات المتجر (${uploadedCount} / ${list.length}) إلى جدول products في Supabase بنجاح (${detectedMode})`;
+        setSyncFeedback(doneMsg, true);
+        showToast(`تم رفع ${uploadedCount} منتج إلى السحابة`);
+      } catch (err) {
+        const errMsg = `حدث خطأ أثناء رفع المنتجات إلى السحابة: ${(err && err.message) || 'خطأ غير متوقع'} (المنتجات المحلية محفوظة في IndexedDB و localStorage)`;
+        setSyncFeedback(errMsg, true);
+        showToast(errMsg);
+      } finally {
+        isBulkUploading = false;
+        if (dom.uploadAllProductsCloudBtn) dom.uploadAllProductsCloudBtn.disabled = false;
+        if (dom.productsTabUploadCloudBtn) dom.productsTabUploadCloudBtn.disabled = false;
+      }
+    }
+
+    async function syncProductsFromCloudNow() {
+      if (!isCloudReady()) {
+        const msg = 'السحابة غير مهيأة بعد — المنتجات الحالية في المتجر ولوحة الإدارة محفوظة محلياً';
+        setSyncFeedback(msg, true);
+        showToast(msg);
+        return;
+      }
+
+      setSyncFeedback('جاري التحقق من جدول products في Supabase...', true);
+      const result = await fetchProductsFromSupabase();
+
+      if (result.status === 'error') {
+        const errDetail = (result.error && result.error.message) || 'خطأ في الاتصال أو المخطط أو الصلاحيات';
+        const errMsg = `تعذرت قراءة جدول products من Supabase (ولم يتم اعتباره فارغاً): ${errDetail}. تم الإبقاء على منتجاتك المحلية (${state.products.length} منتج).`;
+        setSyncFeedback(errMsg, true);
+        showToast('تعذرت المزامنة — تم الإبقاء على المنتجات المحلية');
+        renderCatalog();
+        renderAdminPanel();
+        return;
+      }
+
+      if (result.status === 'empty') {
+        const emptyMsg = `جدول products في Supabase فارغ فعلياً (0 صفوف). يمكنك الضغط على «رفع منتجات المتجر إلى السحابة» لرفع ${state.products.length} منتج دفعة واحدة.`;
+        setSyncFeedback(emptyMsg, true);
+        showToast('جدول المنتجات في السحابة فارغ حالياً');
+        renderCatalog();
+        renderAdminPanel();
+        return;
+      }
+
+      const localMap = new Map(state.products.map((p) => [p.id, p]));
+      state.products = result.products.slice(0, MAX_PRODUCTS_CAPACITY).map((cp) => {
+        const prev = localMap.get(cp.id);
+        return Object.assign({}, cp, {
+          branch: cp.branch || (prev && prev.branch) || state.activeBranchName
+        });
+      });
+      persistState(STORAGE_KEYS.PRODUCTS, state.products);
+      renderCatalog();
+      renderAdminPanel();
+
+      const okMsg = `تمت مزامنة ${state.products.length} منتج من Supabase وتحديث المتجر ولوحة الإدارة فوراً`;
+      setSyncFeedback(okMsg, true);
+      showToast(`تمت مزامنة ${state.products.length} منتج من السحابة`);
+    }
+
     async function uploadMediaToSupabase(fileOrBlob, fileName, folder = 'products') {
       if (!isCloudReady() || !fileOrBlob) return '';
       const bucket = String((state.supabaseConfig && state.supabaseConfig.bucket) || 'madar-media').trim() || 'madar-media';
@@ -2504,64 +3039,11 @@
       return (data && data.publicUrl) || '';
     }
 
-    async function syncProductToSupabase(product) {
-      if (!isCloudReady() || !product) return;
-      const record = {
-        id: product.id,
-        name: product.title,
-        category: product.category,
-        base_cost: Number(product.baseCost || 0),
-        margin_percent: getProductProfitMargin(product),
-        price: computeFinalUnitPriceSar(product, state.globalDiscountPercent),
-        image_url: product.imageDataUrl || '',
-        description: product.subcategory || '',
-        stock: Number(product.stock || 0)
-      };
-      const { error } = await supabaseClient.from('products').upsert(record, { onConflict: 'id' });
-      if (error) throw new Error(error.message);
-    }
-
-    async function fetchProductsFromSupabase() {
-      if (!isCloudReady()) return null;
-      const { data, error } = await supabaseClient
-        .from('products')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error || !Array.isArray(data) || data.length === 0) return null;
-
-      return data.map((row, idx) => {
-        const baseCost = Number(row.base_cost || 0);
-        const marginPct = normalizeProfitMargin(row.margin_percent !== undefined ? row.margin_percent : DEFAULT_PROFIT_MARGIN_PCT);
-        const computedProfit = computePriceWithProfitSar(baseCost, marginPct);
-        const cloudPrice = Number(row.price || computedProfit);
-        const derivedDisc = computedProfit > 0 && cloudPrice < computedProfit
-          ? normalizePercent(Math.round(((computedProfit - cloudPrice) / computedProfit) * 100))
-          : 0;
-
-        return {
-          id: String(row.id || `MDR-CLOUD-${idx + 1}`),
-          title: String(row.name || 'منتج مدار'),
-          category: String(row.category || 'كورة قدم'),
-          subcategory: String(row.description || row.category || 'تيشيرتات كورة'),
-          baseCost,
-          profitMarginPercent: marginPct,
-          discountPercent: derivedDisc,
-          stock: Number(row.stock ?? 10),
-          soldOut: Number(row.stock ?? 10) <= 0,
-          hidden: false,
-          sizes: ALL_SIZES.slice(0, 6),
-          colors: ['أسود', 'أبيض'],
-          imageDataUrl: String(row.image_url || ''),
-          artSeed: idx + 1
-        };
-      });
-    }
-
     async function syncOrderToSupabase(order) {
       if (!isCloudReady() || !order) return;
       const record = {
         id: order.orderId,
+        branch: order.branch || state.activeBranchName,
         customer_name: order.customerName,
         customer_phone: order.customerPhone,
         customer_email: order.customerEmail || '',
@@ -2588,100 +3070,74 @@
       },
       uploadMediaFile: uploadMediaToSupabase,
       syncProduct: syncProductToSupabase,
+      uploadAllProducts: uploadAllStoreProductsToCloud,
       fetchProducts: fetchProductsFromSupabase,
       syncOrder: syncOrderToSupabase
     };
 
-    const dom = {};
-
-    function cacheDom() {
-      const ids = [
-        'toastBanner', 'fixedTopPoemText', 'brandHomeLink', 'desktopCategoryNav',
-        'mobileCategoryNav', 'dynamicCatalogCategoryButtons', 'openSizeGuideBtn',
-        'customerAccountNavBtn', 'openBagBtn', 'bagCountBadge', 'adminPanelNavBtn',
-        'authToggleBtn', 'mobileMenuBtn', 'mobileNavDrawer', 'heroBadgeText',
-        'heroDeliveryBadge', 'heroMainPhraseText', 'heroSubtitleText', 'heroSizeGuideBtn',
-        'termsNoRefundParagraph', 'termsReturnWindowParagraph', 'confirmedDeliveryAlertBox',
-        'customerAccountSection', 'customerSessionEmailLabel', 'customerProfileForm',
-        'profileNameInput', 'profilePhoneInput', 'profileCityInput', 'profileDistrictInput',
-        'profileHouseInput', 'customerOrdersList', 'adminPanelSection',
-        'adminCapacityCounterText', 'adminUnreadCountBadge', 'adminStorageStatsText',
-        'adminCloudStatusInline', 'globalDiscountChip', 'globalStoreDiscountInput',
-        'saveGlobalDiscountBtn', 'clearGlobalDiscountBtn', 'productFormTitle',
-        'resetProductFormBtn', 'adminProductForm', 'editingProductId', 'prodTitleInput',
-        'prodCategorySelect', 'prodSubcategoryInput', 'prodBaseCostInput',
-        'prodProfitPctInput', 'prodDiscountPctInput', 'prodStockCountInput',
-        'prodCalculatedPriceText', 'prodFinalPricePreviewText', 'prodColorsInput',
-        'prodImageFileInput', 'prodImageCompressionInfo', 'prodSizesSelector',
-        'selectAllSizesBtn', 'clearAllSizesBtn', 'prodSoldOutCheckbox',
-        'prodHiddenCheckbox', 'selectedProductsBadge', 'selectShownProductsBtn',
-        'clearShownSelectionBtn', 'bulkDiscountInput', 'applyBulkDiscountBtn',
-        'removeBulkDiscountBtn', 'bulkProfitInput', 'applyBulkProfitBtn',
-        'adminProductSearchInput', 'adminProductsList', 'adminPromoForm',
-        'promoCodeInput', 'promoPercentInput', 'adminPromoList', 'resetStudioBtn',
-        'studioPhrasesForm', 'studioTopPoemInput', 'studioHeroPhraseInput',
-        'studioDeliveryAlertInput', 'studioHeroBadgeInput', 'studioTermsNoRefundInput',
-        'studioTermsReturnWindowInput', 'studioFontSelect', 'studioScaleSelect',
-        'studioWeightSelect', 'studioCelestialSelect', 'studioAddMenuForm',
-        'newMenuNameInput', 'newMenuSubcatInput', 'studioMenusList',
-        'supabaseStatusBadge', 'supabaseConfigForm', 'supabaseUrlInput',
-        'supabaseAnonKeyInput', 'supabaseBucketInput', 'syncSupabaseNowBtn',
-        'clearSupabaseConfigBtn', 'adminIbanForm', 'ibanBankInput',
-        'ibanBeneficiaryInput', 'ibanCodeInput', 'adminOrdersList',
-        'markAllOrdersReadBtn', 'catalogHeading', 'catalogSummaryLine',
-        'catalogSearchInput', 'catalogSortSelect', 'categoryFilterBar',
-        'subcategoryFilterBar', 'productsGrid', 'paginationBar', 'footerYear',
-        'bagBackdrop', 'bagDrawer', 'closeBagBtn', 'checkoutStepsIndicator',
-        'cartPoemBanner', 'cartPoemLine', 'step1CartContainer', 'bagItemsContainer',
-        'bagSummaryBox', 'bagPromoInput', 'applyBagPromoBtn', 'bagPromoAppliedRow',
-        'bagPromoAppliedText', 'clearBagPromoBtn', 'bagSubtotalBeforeDiscountText',
-        'bagBulkDiscountLineRow', 'bagBulkDiscountLabelText', 'bagBulkDiscountAmountText',
-        'bagDiscountLineRow', 'bagDiscountLabelText', 'bagDiscountAmountText',
-        'bagFinalTotalText', 'confirmOrderStep1Btn', 'step2AddressContainer',
-        'backToStep1Btn', 'addressStepForm', 'customerNameInput',
-        'customerPhoneInput', 'customerEmailCheckoutInput', 'customerCityInput',
-        'customerDistrictInput', 'customerHouseInput', 'step3IbanContainer',
-        'backToStep2Btn', 'ibanPayAmountText', 'ibanDisplayBankText',
-        'ibanDisplayBeneficiaryText', 'ibanDisplayCodeText', 'copyIbanBtn',
-        'acceptTermsBeforePayCheckbox', 'transferredStep3Btn',
-        'step4ReceiptContainer', 'backToStep3Btn', 'receiptStep4Form',
-        'transferReceiptFileInput', 'receiptCompressionInfo', 'receiptPreviewBox',
-        'receiptPreviewImg', 'receiptPreviewPdf', 'step5ConfirmedContainer',
-        'copyConfirmedOrderIdBtn', 'confirmedOrderIdText', 'sendOrderWhatsappBtn',
-        'confirmedOrderSummaryBox', 'confirmedGenerosityPoem', 'closeAfterConfirmBtn',
-        'productDetailModal', 'detailCategoryText', 'closeProductDetailBtn',
-        'detailVisualSlot', 'detailTitleText', 'detailPriceSlot', 'detailStockText',
-        'detailOpenGuideBtn', 'detailSizeChips', 'detailColorChips',
-        'detailAddToBagBtn', 'sizeGuideModal', 'closeSizeGuideBtn', 'sizeGuideList',
-        'chosenGuideSizeLabel', 'confirmGuideSizeBtn', 'loginModal',
-        'closeLoginModalBtn', 'loginForm', 'loginEmailInput',
-        'loginPasswordInput', 'loginErrorMessage'
-      ];
-      ids.forEach((id) => {
-        dom[id] = document.getElementById(id);
-      });
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      if (!dom.toastBanner) return;
-      dom.toastBanner.textContent = String(msg || '');
-      dom.toastBanner.classList.remove('hidden');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        if (dom.toastBanner) dom.toastBanner.classList.add('hidden');
-      }, 2800);
-    }
-
-    function isSoldOut(p) {
-      return !p || Boolean(p.soldOut) || Number(p.stock ?? 0) <= 0;
-    }
-
     /* =======================================================================
-       5. Studio Phrases, Fonts, Celestial Motion & Dynamic Menus
+       5. Studio Phrases, Fonts, Celestial Motion, Branches & Dynamic Menus
        ======================================================================= */
     function getVisibleMenus() {
       return (state.menus || []).filter((m) => m && m.visible !== false && String(m.name || '').trim());
+    }
+
+    function setActiveBranch(branchName, syncCatalogFilter = false) {
+      const activeList = getActiveBranches();
+      const chosen = activeList.find((b) => b.name === branchName) || activeList[0];
+      state.activeBranchName = chosen.name;
+      state.shipping.branch = chosen.name;
+      persistState(STORAGE_KEYS.ACTIVE_BRANCH, state.activeBranchName);
+      if (syncCatalogFilter) {
+        state.catalogBranchFilter = chosen.name;
+        state.page = 1;
+      }
+      syncBranchSelectors();
+      renderCatalog();
+      renderAdminPanel();
+    }
+
+    function syncBranchSelectors() {
+      ensureValidActiveBranch();
+      const activeBranches = getActiveBranches();
+      const names = activeBranches.map((b) => b.name);
+
+      if (state.catalogBranchFilter !== 'الكل' && !names.includes(state.catalogBranchFilter)) {
+        state.catalogBranchFilter = 'الكل';
+      }
+
+      if (dom.catalogBranchSelect) {
+        dom.catalogBranchSelect.innerHTML = `<option value="الكل">كل الفروع</option>` + names
+          .map((n) => `<option value="${escapeHtml(n)}" ${state.catalogBranchFilter === n ? 'selected' : ''}>${escapeHtml(n)}</option>`)
+          .join('');
+      }
+
+      if (dom.branchQuickChips) {
+        dom.branchQuickChips.innerHTML = [`<button type="button" class="chip-btn ${state.catalogBranchFilter === 'الكل' ? 'active' : ''}" data-branch-filter="الكل">كل الفروع</button>`]
+          .concat(names.map((n) => `<button type="button" class="chip-btn ${state.activeBranchName === n ? 'selected' : ''}" data-pick-active-branch="${escapeHtml(n)}">${escapeHtml(n)}</button>`))
+          .join('');
+      }
+
+      const currentBranchObj = activeBranches.find((b) => b.name === state.activeBranchName) || activeBranches[0];
+      if (dom.activeBranchBadge) dom.activeBranchBadge.textContent = currentBranchObj.name;
+      if (dom.activeBranchCityHint) {
+        dom.activeBranchCityHint.textContent = `${currentBranchObj.city || currentBranchObj.name} • شحن وتجهيز مباشر`;
+      }
+      if (dom.adminActiveBranchLabel) dom.adminActiveBranchLabel.textContent = currentBranchObj.name;
+
+      const populateBranchSelect = (sel, preferredVal) => {
+        if (!sel) return;
+        const prev = preferredVal || sel.value || state.activeBranchName;
+        sel.innerHTML = names
+          .map((n) => `<option value="${escapeHtml(n)}" ${prev === n ? 'selected' : ''}>${escapeHtml(n)}</option>`)
+          .join('');
+        if (!names.includes(sel.value)) sel.value = state.activeBranchName;
+      };
+
+      populateBranchSelect(dom.prodBranchSelect, dom.prodBranchSelect ? dom.prodBranchSelect.value : state.activeBranchName);
+      populateBranchSelect(dom.bulkBranchSelect, dom.bulkBranchSelect ? dom.bulkBranchSelect.value : state.activeBranchName);
+      populateBranchSelect(dom.checkoutBranchSelect, state.shipping.branch || state.activeBranchName);
+      populateBranchSelect(dom.profileBranchSelect, dom.profileBranchSelect ? dom.profileBranchSelect.value : state.activeBranchName);
     }
 
     function selectCategory(catName) {
@@ -2748,6 +3204,7 @@
       }
 
       bindNavButtons();
+      syncBranchSelectors();
     }
 
     function applyStudioSettings() {
@@ -2782,7 +3239,7 @@
     }
 
     /* =======================================================================
-       6. Catalog Rendering, Search, Sort & Pagination
+       6. Catalog Rendering, Branch Filter, Search, Sort & Pagination
        ======================================================================= */
     function getSubcategories(cat) {
       const custom = (state.menus || []).find((m) => m && m.name === cat);
@@ -2810,12 +3267,15 @@
       const matched = visible.filter((p) => {
         const catOk = state.selectedCategory === 'الكل' || p.category === state.selectedCategory;
         const subOk = state.selectedSubcategory === 'الكل' || p.subcategory === state.selectedSubcategory;
+        const prodBranch = p.branch || state.activeBranchName;
+        const branchOk = state.catalogBranchFilter === 'الكل' || prodBranch === state.catalogBranchFilter;
         const qOk =
           !q ||
           String(p.title || '').toLowerCase().includes(q) ||
           String(p.category || '').toLowerCase().includes(q) ||
-          String(p.subcategory || '').toLowerCase().includes(q);
-        return catOk && subOk && qOk;
+          String(p.subcategory || '').toLowerCase().includes(q) ||
+          String(prodBranch).toLowerCase().includes(q);
+        return catOk && subOk && branchOk && qOk;
       });
 
       const arr = matched.slice();
@@ -2860,9 +3320,10 @@
       const slice = list.slice(start, start + state.perPage);
 
       if (dom.catalogHeading) {
+        const branchSuffix = state.catalogBranchFilter !== 'الكل' ? ` — ${state.catalogBranchFilter}` : '';
         dom.catalogHeading.textContent = state.selectedCategory === 'الكل'
-          ? 'أزياء مدار وقمصان كرة القدم ✦'
-          : `قسم ${state.selectedCategory} ✦`;
+          ? `أزياء مدار وقمصان كرة القدم${branchSuffix} ✦`
+          : `قسم ${state.selectedCategory}${branchSuffix} ✦`;
       }
       if (dom.catalogSummaryLine) {
         const discNote = state.globalDiscountPercent > 0 ? ` • خصم المتجر ${state.globalDiscountPercent}%` : '';
@@ -2874,7 +3335,7 @@
       if (slice.length === 0) {
         dom.productsGrid.innerHTML = `
           <div class="panel-card stack-sm" style="grid-column:1 / -1; padding:32px; text-align:center;">
-            <strong style="font-size:14px;">لا توجد منتجات مطابقة</strong>
+            <strong style="font-size:14px;">لا توجد منتجات مطابقة لهذا الفرع أو الفلتر</strong>
             <div><button type="button" id="resetCatalogFiltersBtn" class="pill-btn">إعادة ضبط الفلاتر</button></div>
           </div>
         `;
@@ -2883,9 +3344,11 @@
           resetBtn.addEventListener('click', () => {
             state.selectedCategory = 'الكل';
             state.selectedSubcategory = 'الكل';
+            state.catalogBranchFilter = 'الكل';
             state.searchQuery = '';
             state.page = 1;
             if (dom.catalogSearchInput) dom.catalogSearchInput.value = '';
+            if (dom.catalogBranchSelect) dom.catalogBranchSelect.value = 'الكل';
             renderCatalog();
           });
         }
@@ -2899,6 +3362,7 @@
           const profitPrice = computePriceWithProfitSar(p.baseCost, getProductProfitMargin(p));
           const effDisc = computeEffectiveDiscountPct(p, state.globalDiscountPercent);
           const finalPrice = computeFinalUnitPriceSar(p, state.globalDiscountPercent);
+          const branchLabel = p.branch || state.activeBranchName;
 
           return `
             <article class="jersey-card">
@@ -2914,7 +3378,10 @@
 
               <div class="jersey-body">
                 <div class="stack-xs">
-                  <span style="font-size:11px; color:var(--ink-ash);">${escapeHtml(p.category)}</span>
+                  <div class="flex-between" style="font-size:11px; color:var(--ink-ash);">
+                    <span>${escapeHtml(p.category)}</span>
+                    <span style="font-weight:700; color:var(--ink-charcoal);">${escapeHtml(branchLabel)}</span>
+                  </div>
                   <h3 style="margin:0; font-size:14px; font-weight:700; cursor:pointer;" data-open-detail="${escapeHtml(p.id)}">${escapeHtml(p.title)}</h3>
                   <span style="font-size:11px; color:var(--ink-ash);">المقاسات: ${(p.sizes || ['فري سايز']).slice(0, 4).join(' • ')}</span>
                 </div>
@@ -2948,7 +3415,7 @@
     }
 
     /* =======================================================================
-       7. Cart, Bulk/Promo Discounts & 5-Step Checkout
+       7. Cart, Bulk/Promo Discounts & 5-Step Checkout with Branch
        ======================================================================= */
     function findPromo(code) {
       const clean = String(code || '').trim().toUpperCase();
@@ -3000,6 +3467,7 @@
       const chosenSize = size || (product.sizes && product.sizes[0]) || 'فري سايز';
       const chosenColor = color || (product.colors && product.colors[0]) || 'أسود';
       const unitPrice = computeFinalUnitPriceSar(product, state.globalDiscountPercent);
+      const branchName = product.branch || state.activeBranchName;
 
       const existing = state.cart.find(
         (c) => c.productId === product.id && c.size === chosenSize && c.color === chosenColor
@@ -3007,12 +3475,14 @@
       if (existing) {
         existing.qty = Number(existing.qty || 1) + 1;
         existing.unitPrice = unitPrice;
+        existing.branch = branchName;
       } else {
         state.cart.push({
           productId: product.id,
           title: product.title,
           size: chosenSize,
           color: chosenColor,
+          branch: branchName,
           qty: 1,
           unitPrice
         });
@@ -3024,7 +3494,7 @@
       if (dom.bagBackdrop && !dom.bagBackdrop.classList.contains('hidden')) {
         renderCartDrawer();
       }
-      showToast(`تمت إضافة "${product.title}" إلى السلة — أكمل تسوقك`);
+      showToast(`تمت إضافة "${product.title}" (${branchName}) إلى السلة`);
     }
 
     function updateStepBadges() {
@@ -3067,6 +3537,10 @@
       if (dom.bagDiscountAmountText) dom.bagDiscountAmountText.textContent = `-${formatSar(totals.promoAmount)}`;
       if (dom.bagFinalTotalText) dom.bagFinalTotalText.textContent = formatSar(totals.finalTotal);
       if (dom.ibanPayAmountText) dom.ibanPayAmountText.textContent = formatSar(totals.finalTotal);
+
+      if (dom.ibanDisplayBranchText) {
+        dom.ibanDisplayBranchText.textContent = state.shipping.branch || state.activeBranchName;
+      }
 
       if (dom.bagPromoAppliedRow) dom.bagPromoAppliedRow.classList.toggle('hidden', !totals.promo);
       if (dom.bagPromoAppliedText && totals.promo) {
@@ -3114,6 +3588,7 @@
           const prod = state.products.find((p) => p.id === item.productId);
           const unit = prod ? computeFinalUnitPriceSar(prod, state.globalDiscountPercent) : Number(item.unitPrice || 0);
           const lineTotal = unit * Math.max(1, Number(item.qty || 1));
+          const itemBranch = item.branch || (prod && prod.branch) || state.activeBranchName;
 
           return `
             <div class="surface-box flex-between" style="padding:10px; gap:10px;">
@@ -3125,7 +3600,7 @@
                   <strong style="font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(item.title)}</strong>
                   <button type="button" class="chip-btn" data-remove-cart="${idx}">حذف</button>
                 </div>
-                <div style="font-size:11px; color:var(--ink-ash);">المقاس: ${escapeHtml(item.size)} • اللون: ${escapeHtml(item.color)}</div>
+                <div style="font-size:11px; color:var(--ink-ash);">المقاس: ${escapeHtml(item.size)} • اللون: ${escapeHtml(item.color)} • ${escapeHtml(itemBranch)}</div>
                 <div class="flex-between" style="margin-top:6px;">
                   <div class="flex-row-gap">
                     <button type="button" class="chip-btn" data-qty-cart="${idx}::-1">-</button>
@@ -3144,6 +3619,7 @@
     }
 
     function openBag() {
+      syncBranchSelectors();
       renderCartDrawer();
       if (dom.bagBackdrop) dom.bagBackdrop.classList.remove('hidden');
     }
@@ -3161,11 +3637,13 @@
         price: String(it.unitPrice || 0),
         units: String(it.qty || 1),
         size: String(it.size || ''),
-        color: String(it.color || '')
+        color: String(it.color || ''),
+        branch: String(it.branch || order.branch || '')
       }));
 
       return {
         order_id: String(order.orderId || ''),
+        branch: String(order.branch || ''),
         email: String(order.customerEmail || ''),
         to_email: String(order.customerEmail || ''),
         customer_name: String(order.customerName || ''),
@@ -3203,6 +3681,7 @@
       if (dom.detailCategoryText) dom.detailCategoryText.textContent = `${prod.category} • ${prod.subcategory || ''}`;
       if (dom.detailVisualSlot) dom.detailVisualSlot.innerHTML = renderProductVisual(prod);
       if (dom.detailTitleText) dom.detailTitleText.textContent = prod.title;
+      if (dom.detailBranchText) dom.detailBranchText.textContent = `الفرع: ${prod.branch || state.activeBranchName}`;
 
       const profitPrice = computePriceWithProfitSar(prod.baseCost, getProductProfitMargin(prod));
       const effDisc = computeEffectiveDiscountPct(prod, state.globalDiscountPercent);
@@ -3273,6 +3752,7 @@
       if (dom.customerAccountSection) dom.customerAccountSection.classList.toggle('hidden', !isCust);
       if (!isCust) return;
 
+      syncBranchSelectors();
       if (dom.customerSessionEmailLabel) dom.customerSessionEmailLabel.textContent = state.customerEmail;
 
       document.querySelectorAll('[data-customer-tab]').forEach((btn) => {
@@ -3286,6 +3766,7 @@
       const rec = state.customers.find((c) => String(c.email || '').toLowerCase() === state.customerEmail) || {};
       if (dom.profileNameInput) dom.profileNameInput.value = rec.name || '';
       if (dom.profilePhoneInput) dom.profilePhoneInput.value = rec.phone || '';
+      if (dom.profileBranchSelect) dom.profileBranchSelect.value = rec.branch || state.activeBranchName;
       if (dom.profileCityInput) dom.profileCityInput.value = rec.city || '';
       if (dom.profileDistrictInput) dom.profileDistrictInput.value = rec.district || '';
       if (dom.profileHouseInput) dom.profileHouseInput.value = rec.house || '';
@@ -3302,6 +3783,7 @@
                   <strong class="tabular-nums" dir="ltr">${escapeHtml(ord.orderId)}</strong>
                   <span class="chip-btn selected">${escapeHtml(ord.status || 'قيد التنفيذ')}</span>
                 </div>
+                <div>الفرع: <strong>${escapeHtml(ord.branch || state.activeBranchName)}</strong></div>
                 <div>العنوان: <strong>${escapeHtml(ord.customerAddress)}</strong></div>
                 <div>الإجمالي: <strong class="tabular-nums">${formatSar(ord.totalAmount)}</strong></div>
                 <div style="color:var(--ink-ash);">${escapeHtml((state.phrases && state.phrases.deliveryAlert) || DEFAULT_PHRASES.deliveryAlert)}</div>
@@ -3337,9 +3819,10 @@
 
     function resetProductForm() {
       if (dom.editingProductId) dom.editingProductId.value = '';
-      if (dom.productFormTitle) dom.productFormTitle.textContent = 'إضافة / تعديل منتج والتحكم بنسبة الربح';
+      if (dom.productFormTitle) dom.productFormTitle.textContent = 'إضافة / تعديل منتج والتحكم بالفرع ونسبة الربح';
       if (dom.adminProductForm) dom.adminProductForm.reset();
       if (dom.prodProfitPctInput) dom.prodProfitPctInput.value = String(DEFAULT_PROFIT_MARGIN_PCT);
+      if (dom.prodBranchSelect) dom.prodBranchSelect.value = state.activeBranchName;
       if (dom.prodImageCompressionInfo) dom.prodImageCompressionInfo.textContent = '';
       state.formSizes = ALL_SIZES.slice();
       state.formUploadedImageDataUrl = '';
@@ -3358,6 +3841,31 @@
       if (dom.studioHeroBadgeInput) dom.studioHeroBadgeInput.value = ph.heroBadge || DEFAULT_PHRASES.heroBadge;
       if (dom.studioTermsNoRefundInput) dom.studioTermsNoRefundInput.value = ph.termsNoRefund || DEFAULT_PHRASES.termsNoRefund;
       if (dom.studioTermsReturnWindowInput) dom.studioTermsReturnWindowInput.value = ph.termsReturnWindow || DEFAULT_PHRASES.termsReturnWindow;
+
+      if (dom.studioBranchesList) {
+        dom.studioBranchesList.innerHTML = (state.branches || [])
+          .map((b, idx) => {
+            const isActive = b.active !== false;
+            const isDefault = b.name === state.activeBranchName;
+            return `
+              <div class="surface-box flex-between" style="padding:10px 12px; font-size:12px;">
+                <div class="flex-row-gap">
+                  <span class="chip-btn tabular-nums">${idx + 1}</span>
+                  <strong>${escapeHtml(b.name)}</strong>
+                  <span style="color:var(--ink-ash);">(${escapeHtml(b.city || '')})</span>
+                  ${isDefault ? `<span class="chip-btn selected">الفرع الافتراضي</span>` : ''}
+                  <span class="chip-btn">${isActive ? 'نشط' : 'موقوف'}</span>
+                </div>
+                <div class="flex-row-gap">
+                  <button type="button" class="chip-btn" data-branch-default="${escapeHtml(b.name)}">تعيين كافتراضي</button>
+                  <button type="button" class="chip-btn" data-branch-toggle="${escapeHtml(b.id)}">${isActive ? 'إيقاف' : 'تفعيل'}</button>
+                  <button type="button" class="chip-btn" data-branch-delete="${escapeHtml(b.id)}">حذف</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
 
       if (dom.studioFontSelect) dom.studioFontSelect.value = ap.fontPreset || 'system_serif';
       if (dom.studioScaleSelect) dom.studioScaleSelect.value = String(ap.fontScale || 1);
@@ -3394,6 +3902,7 @@
     }
 
     function renderAdminPanel() {
+      syncBranchSelectors();
       const hasSession = state.isAdmin || Boolean(state.customerEmail);
       if (dom.authToggleBtn) dom.authToggleBtn.textContent = hasSession ? 'تسجيل الخروج' : 'تسجيل الدخول';
       if (dom.adminPanelNavBtn) dom.adminPanelNavBtn.classList.toggle('hidden', !state.isAdmin);
@@ -3441,7 +3950,11 @@
         const q = String(state.adminSearch || '').trim().toLowerCase();
         const filtered = state.products.filter((p) => {
           if (!q) return true;
-          return String(p.title || '').toLowerCase().includes(q) || String(p.category || '').toLowerCase().includes(q);
+          return (
+            String(p.title || '').toLowerCase().includes(q) ||
+            String(p.category || '').toLowerCase().includes(q) ||
+            String(p.branch || '').toLowerCase().includes(q)
+          );
         });
 
         dom.adminProductsList.innerHTML = filtered
@@ -3453,6 +3966,7 @@
             const profitPct = getProductProfitMargin(p);
             const prodDisc = normalizePercent(p.discountPercent);
             const finalPrice = computeFinalUnitPriceSar(p, state.globalDiscountPercent);
+            const branchName = p.branch || state.activeBranchName;
 
             return `
               <div class="surface-box flex-between" style="padding:10px 12px; font-size:12px;">
@@ -3460,6 +3974,7 @@
                   <input type="checkbox" data-bulk-id="${escapeHtml(p.id)}" ${checked ? 'checked' : ''} />
                   <div>
                     <strong>${escapeHtml(p.title)}</strong>
+                    <span class="chip-btn">${escapeHtml(branchName)}</span>
                     <span class="tabular-nums" style="color:var(--ink-ash);"> (تكلفة: ${Number(p.baseCost || 0)} • ربح: ${profitPct}%)</span>
                     ${prodDisc > 0 ? `<span class="chip-btn selected tabular-nums">خصم ${prodDisc}%</span>` : ''}
                     ${hidden ? `<span class="chip-btn">مخفي</span>` : ''}
@@ -3505,6 +4020,7 @@
                   <strong class="tabular-nums" dir="ltr">${escapeHtml(ord.orderId)}</strong>
                   <span class="chip-btn ${ord.read ? '' : 'selected'}">${ord.read ? 'مقروء' : 'جديد'}</span>
                 </div>
+                <div>الفرع: <strong>${escapeHtml(ord.branch || state.activeBranchName)}</strong></div>
                 <div>العميل: <strong>${escapeHtml(ord.customerName)}</strong> (<span class="tabular-nums" dir="ltr">${escapeHtml(ord.customerPhone)}</span>)</div>
                 <div>العنوان: <strong>${escapeHtml(ord.customerAddress)}</strong></div>
                 <div>الإجمالي: <strong class="tabular-nums">${formatSar(ord.totalAmount)}</strong></div>
@@ -3534,6 +4050,39 @@
           state.searchQuery = e.target.value || '';
           state.page = 1;
           renderCatalog();
+        });
+      }
+
+      if (dom.catalogBranchSelect) {
+        dom.catalogBranchSelect.addEventListener('change', (e) => {
+          const val = e.target.value || 'الكل';
+          state.catalogBranchFilter = val;
+          if (val !== 'الكل') {
+            state.activeBranchName = val;
+            state.shipping.branch = val;
+            persistState(STORAGE_KEYS.ACTIVE_BRANCH, state.activeBranchName);
+          }
+          state.page = 1;
+          renderCatalog();
+          renderAdminPanel();
+        });
+      }
+
+      if (dom.branchQuickChips) {
+        dom.branchQuickChips.addEventListener('click', (e) => {
+          const allFilterBtn = e.target.closest('[data-branch-filter]');
+          if (allFilterBtn) {
+            state.catalogBranchFilter = allFilterBtn.dataset.branchFilter || 'الكل';
+            state.page = 1;
+            renderCatalog();
+            return;
+          }
+          const pickBtn = e.target.closest('[data-pick-active-branch]');
+          if (pickBtn) {
+            const bName = pickBtn.dataset.pickActiveBranch;
+            setActiveBranch(bName, true);
+            showToast(`تم اختيار ${bName}`);
+          }
         });
       }
 
@@ -3706,6 +4255,7 @@
             showToast('السلة فارغة');
             return;
           }
+          syncBranchSelectors();
           goToStep('address');
         });
       }
@@ -3717,6 +4267,7 @@
       if (dom.addressStepForm) {
         dom.addressStepForm.addEventListener('submit', (e) => {
           e.preventDefault();
+          const branch = String((dom.checkoutBranchSelect && dom.checkoutBranchSelect.value) || state.activeBranchName).trim();
           const name = String((dom.customerNameInput && dom.customerNameInput.value) || '').trim();
           const phone = String((dom.customerPhoneInput && dom.customerPhoneInput.value) || '').trim();
           const email = String((dom.customerEmailCheckoutInput && dom.customerEmailCheckoutInput.value) || state.customerEmail || '').trim();
@@ -3724,12 +4275,14 @@
           const district = String((dom.customerDistrictInput && dom.customerDistrictInput.value) || '').trim();
           const house = String((dom.customerHouseInput && dom.customerHouseInput.value) || '').trim();
 
-          if (!name || !phone || !city || !district || !house) {
-            showToast('يرجى تعبئة الاسم ورقم الجوال والمدينة والحي ورقم البيت');
+          if (!branch || !name || !phone || !city || !district || !house) {
+            showToast('يرجى اختيار الفرع وتعبئة الاسم ورقم الجوال والمدينة والحي ورقم البيت');
             return;
           }
 
-          state.shipping = { name, phone, email, city, district, house };
+          state.activeBranchName = branch;
+          persistState(STORAGE_KEYS.ACTIVE_BRANCH, state.activeBranchName);
+          state.shipping = { name, phone, email, city, district, house, branch };
           if (dom.acceptTermsBeforePayCheckbox) dom.acceptTermsBeforePayCheckbox.checked = false;
           goToStep('iban');
         });
@@ -3814,6 +4367,7 @@
 
           const totals = computeTotals();
           const sh = state.shipping;
+          const orderBranch = sh.branch || state.activeBranchName;
           const fullAddress = `${sh.city} — حي ${sh.district} — رقم البيت ${sh.house}`;
           const orderId = `MDR-${Math.floor(100000 + Math.random() * 900000)}-${Math.floor(10 + Math.random() * 90)}`;
 
@@ -3832,6 +4386,7 @@
               title: c.title,
               size: c.size,
               color: c.color,
+              branch: c.branch || (prod && prod.branch) || orderBranch,
               qty: Math.max(1, Number(c.qty || 1)),
               unitPrice: unit
             };
@@ -3839,6 +4394,7 @@
 
           const newOrder = {
             orderId,
+            branch: orderBranch,
             customerEmail: String(sh.email || state.customerEmail || '').trim(),
             customerName: sh.name,
             customerPhone: sh.phone,
@@ -3886,12 +4442,13 @@
           }
           if (dom.sendOrderWhatsappBtn) {
             const waMessage = encodeURIComponent(
-              `مرحباً مدار، رقم طلبي هو: ${newOrder.orderId}\nالاسم: ${newOrder.customerName}\nالمبلغ: ${formatSar(newOrder.totalAmount)}`
+              `مرحباً مدار، رقم طلبي هو: ${newOrder.orderId}\nالفرع: ${newOrder.branch}\nالاسم: ${newOrder.customerName}\nالمبلغ: ${formatSar(newOrder.totalAmount)}`
             );
             dom.sendOrderWhatsappBtn.href = `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${waMessage}`;
           }
           if (dom.confirmedOrderSummaryBox) {
             dom.confirmedOrderSummaryBox.innerHTML = `
+              <div>الفرع: <strong>${escapeHtml(newOrder.branch)}</strong></div>
               <div>الاسم: <strong>${escapeHtml(newOrder.customerName)}</strong></div>
               <div>الجوال: <strong class="tabular-nums" dir="ltr">${escapeHtml(newOrder.customerPhone)}</strong></div>
               <div>العنوان: <strong>${escapeHtml(newOrder.customerAddress)}</strong></div>
@@ -3901,7 +4458,7 @@
           if (dom.confirmedGenerosityPoem) dom.confirmedGenerosityPoem.textContent = poem;
 
           renderAdminPanel();
-          showToast(`تم تأكيد الطلب ${newOrder.orderId}`);
+          showToast(`تم تأكيد الطلب ${newOrder.orderId} (${orderBranch})`);
         });
       }
 
@@ -4006,7 +4563,15 @@
           persistState(STORAGE_KEYS.ADMIN_AUTH, false);
           persistState(STORAGE_KEYS.CUSTOMER_EMAIL, email);
           if (!state.customers.some((c) => String(c.email || '').toLowerCase() === email)) {
-            state.customers.push({ email, name: pass.trim(), phone: '', city: '', district: '', house: '' });
+            state.customers.push({
+              email,
+              name: pass.trim(),
+              phone: '',
+              branch: state.activeBranchName,
+              city: '',
+              district: '',
+              house: ''
+            });
             persistState(STORAGE_KEYS.CUSTOMERS, state.customers);
           }
           if (dom.loginModal) dom.loginModal.classList.add('hidden');
@@ -4027,10 +4592,12 @@
         dom.customerProfileForm.addEventListener('submit', (e) => {
           e.preventDefault();
           if (!state.customerEmail) return;
+          const chosenBranch = String((dom.profileBranchSelect && dom.profileBranchSelect.value) || state.activeBranchName).trim();
           const rec = {
             email: state.customerEmail,
             name: String((dom.profileNameInput && dom.profileNameInput.value) || '').trim(),
             phone: String((dom.profilePhoneInput && dom.profilePhoneInput.value) || '').trim(),
+            branch: chosenBranch,
             city: String((dom.profileCityInput && dom.profileCityInput.value) || '').trim(),
             district: String((dom.profileDistrictInput && dom.profileDistrictInput.value) || '').trim(),
             house: String((dom.profileHouseInput && dom.profileHouseInput.value) || '').trim()
@@ -4038,9 +4605,13 @@
           const idx = state.customers.findIndex((c) => String(c.email || '').toLowerCase() === state.customerEmail);
           if (idx >= 0) state.customers[idx] = rec;
           else state.customers.push(rec);
+          state.activeBranchName = chosenBranch;
+          state.shipping.branch = chosenBranch;
+          persistState(STORAGE_KEYS.ACTIVE_BRANCH, state.activeBranchName);
           persistState(STORAGE_KEYS.CUSTOMERS, state.customers);
           renderCustomerAccount();
-          showToast('تم حفظ معلوماتك');
+          renderCatalog();
+          showToast('تم حفظ معلوماتك والفرع المفضل');
         });
       }
 
@@ -4131,6 +4702,7 @@
           const title = String((dom.prodTitleInput && dom.prodTitleInput.value) || '').trim();
           const category = String((dom.prodCategorySelect && dom.prodCategorySelect.value) || 'كورة قدم').trim();
           const subcategory = String((dom.prodSubcategoryInput && dom.prodSubcategoryInput.value) || '').trim() || category;
+          const branch = String((dom.prodBranchSelect && dom.prodBranchSelect.value) || state.activeBranchName).trim();
           const baseCost = Number((dom.prodBaseCostInput && dom.prodBaseCostInput.value) || 0);
           const profitMarginPercent = normalizeProfitMargin(dom.prodProfitPctInput && dom.prodProfitPctInput.value);
           const discountPercent = normalizePercent(dom.prodDiscountPctInput && dom.prodDiscountPctInput.value);
@@ -4165,6 +4737,7 @@
                 title,
                 category,
                 subcategory,
+                branch,
                 baseCost,
                 profitMarginPercent,
                 discountPercent,
@@ -4188,6 +4761,7 @@
               title,
               category,
               subcategory,
+              branch,
               baseCost,
               profitMarginPercent,
               discountPercent,
@@ -4204,15 +4778,17 @@
           }
 
           persistState(STORAGE_KEYS.PRODUCTS, state.products);
-          if (savedProd) {
-            try {
-              await syncProductToSupabase(savedProd);
-            } catch (_e) {}
-          }
-
           resetProductForm();
           renderCatalog();
           renderAdminPanel();
+
+          if (savedProd) {
+            try {
+              await syncProductToSupabase(savedProd);
+            } catch (_e) {
+              // Local storage already saved the product cleanly
+            }
+          }
         });
       }
 
@@ -4285,6 +4861,23 @@
         });
       }
 
+      if (dom.applyBulkBranchBtn) {
+        dom.applyBulkBranchBtn.addEventListener('click', () => {
+          const targetBranch = String((dom.bulkBranchSelect && dom.bulkBranchSelect.value) || state.activeBranchName).trim();
+          if (state.selectedBulkIds.length === 0) {
+            showToast('حدد منتجات أولاً');
+            return;
+          }
+          state.products.forEach((p) => {
+            if (state.selectedBulkIds.includes(p.id)) p.branch = targetBranch;
+          });
+          persistState(STORAGE_KEYS.PRODUCTS, state.products);
+          renderCatalog();
+          renderAdminPanel();
+          showToast(`تم نقل المنتجات المحددة إلى ${targetBranch}`);
+        });
+      }
+
       if (dom.adminProductsList) {
         dom.adminProductsList.addEventListener('change', (e) => {
           const chk = e.target.closest('[data-bulk-id]');
@@ -4310,6 +4903,7 @@
             if (dom.prodTitleInput) dom.prodTitleInput.value = p.title || '';
             if (dom.prodCategorySelect) dom.prodCategorySelect.value = p.category || 'كورة قدم';
             if (dom.prodSubcategoryInput) dom.prodSubcategoryInput.value = p.subcategory || '';
+            if (dom.prodBranchSelect) dom.prodBranchSelect.value = p.branch || state.activeBranchName;
             if (dom.prodBaseCostInput) dom.prodBaseCostInput.value = String(p.baseCost || 0);
             if (dom.prodProfitPctInput) dom.prodProfitPctInput.value = String(getProductProfitMargin(p));
             if (dom.prodDiscountPctInput) dom.prodDiscountPctInput.value = String(p.discountPercent || 0);
@@ -4397,6 +4991,77 @@
         });
       }
 
+      /* Studio Branches Management */
+      if (dom.studioAddBranchForm) {
+        dom.studioAddBranchForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = String((dom.newBranchNameInput && dom.newBranchNameInput.value) || '').trim();
+          const city = String((dom.newBranchCityInput && dom.newBranchCityInput.value) || '').trim() || name;
+          if (!name) {
+            showToast('أدخل اسم الفرع');
+            return;
+          }
+          if (state.branches.some((b) => String(b.name || '').trim() === name)) {
+            showToast('هذا الفرع مسجل بالفعل');
+            return;
+          }
+          state.branches.push({
+            id: `branch-${Date.now().toString().slice(-6)}`,
+            name,
+            city,
+            active: true
+          });
+          persistState(STORAGE_KEYS.BRANCHES, state.branches);
+          dom.studioAddBranchForm.reset();
+          syncBranchSelectors();
+          renderCatalog();
+          renderStudioPanel();
+          showToast(`تمت إضافة "${name}"`);
+        });
+      }
+
+      if (dom.studioBranchesList) {
+        dom.studioBranchesList.addEventListener('click', (e) => {
+          const defBtn = e.target.closest('[data-branch-default]');
+          if (defBtn) {
+            setActiveBranch(defBtn.dataset.branchDefault, false);
+            renderStudioPanel();
+            showToast(`تم تعيين ${defBtn.dataset.branchDefault} كفرع افتراضي`);
+            return;
+          }
+
+          const togBtn = e.target.closest('[data-branch-toggle]');
+          if (togBtn) {
+            const b = state.branches.find((x) => x.id === togBtn.dataset.branchToggle);
+            if (b) {
+              b.active = b.active === false ? true : false;
+              persistState(STORAGE_KEYS.BRANCHES, state.branches);
+              ensureValidActiveBranch();
+              syncBranchSelectors();
+              renderCatalog();
+              renderStudioPanel();
+              showToast(b.active ? `تم تفعيل ${b.name}` : `تم إيقاف ${b.name}`);
+            }
+            return;
+          }
+
+          const delBtn = e.target.closest('[data-branch-delete]');
+          if (delBtn) {
+            if (state.branches.length <= 1) {
+              showToast('يجب الإبقاء على فرع واحد على الأقل');
+              return;
+            }
+            state.branches = state.branches.filter((x) => x.id !== delBtn.dataset.branchDelete);
+            persistState(STORAGE_KEYS.BRANCHES, state.branches);
+            ensureValidActiveBranch();
+            syncBranchSelectors();
+            renderCatalog();
+            renderStudioPanel();
+            showToast('تم حذف الفرع');
+          }
+        });
+      }
+
       /* Studio Phrases, Typography, Celestial Motion & Menus */
       if (dom.studioPhrasesForm) {
         dom.studioPhrasesForm.addEventListener('submit', (e) => {
@@ -4411,71 +5076,52 @@
           };
           persistState(STORAGE_KEYS.PHRASES, state.phrases);
           applyStudioSettings();
-          showToast('تم حفظ العبارات وتطبيقها');
+          showToast('تم حفظ عبارات الموقع والشروط');
         });
       }
 
-      if (dom.studioFontSelect) {
-        dom.studioFontSelect.addEventListener('change', (e) => {
-          state.appearance.fontPreset = e.target.value || 'system_serif';
-          persistState(STORAGE_KEYS.APPEARANCE, state.appearance);
-          applyStudioSettings();
-          showToast('تم تغيير الخط');
-        });
-      }
+      const applyAppearanceFromControls = () => {
+        state.appearance = {
+          fontPreset: (dom.studioFontSelect && dom.studioFontSelect.value) || 'system_serif',
+          fontScale: Number((dom.studioScaleSelect && dom.studioScaleSelect.value) || 1),
+          fontWeight: Number((dom.studioWeightSelect && dom.studioWeightSelect.value) || 400),
+          celestialMode: (dom.studioCelestialSelect && dom.studioCelestialSelect.value) || 'dynamic'
+        };
+        persistState(STORAGE_KEYS.APPEARANCE, state.appearance);
+        applyStudioSettings();
+        showToast('تم تحديث الخط وحركة النجوم');
+      };
 
-      if (dom.studioScaleSelect) {
-        dom.studioScaleSelect.addEventListener('change', (e) => {
-          state.appearance.fontScale = Number(e.target.value) || 1;
-          persistState(STORAGE_KEYS.APPEARANCE, state.appearance);
-          applyStudioSettings();
-          showToast('تم تغيير مقياس الخط');
-        });
-      }
-
-      if (dom.studioWeightSelect) {
-        dom.studioWeightSelect.addEventListener('change', (e) => {
-          state.appearance.fontWeight = Number(e.target.value) || 400;
-          persistState(STORAGE_KEYS.APPEARANCE, state.appearance);
-          applyStudioSettings();
-          showToast('تم تغيير سماكة الخط');
-        });
-      }
-
-      if (dom.studioCelestialSelect) {
-        dom.studioCelestialSelect.addEventListener('change', (e) => {
-          state.appearance.celestialMode = e.target.value || 'dynamic';
-          persistState(STORAGE_KEYS.APPEARANCE, state.appearance);
-          applyStudioSettings();
-          showToast('تم تحديث الزينة الفلكية');
-        });
-      }
+      if (dom.studioFontSelect) dom.studioFontSelect.addEventListener('change', applyAppearanceFromControls);
+      if (dom.studioScaleSelect) dom.studioScaleSelect.addEventListener('change', applyAppearanceFromControls);
+      if (dom.studioWeightSelect) dom.studioWeightSelect.addEventListener('change', applyAppearanceFromControls);
+      if (dom.studioCelestialSelect) dom.studioCelestialSelect.addEventListener('change', applyAppearanceFromControls);
 
       if (dom.studioAddMenuForm) {
         dom.studioAddMenuForm.addEventListener('submit', (e) => {
           e.preventDefault();
           const name = String((dom.newMenuNameInput && dom.newMenuNameInput.value) || '').trim();
-          const subcat = String((dom.newMenuSubcatInput && dom.newMenuSubcatInput.value) || '').trim();
+          const subcategory = String((dom.newMenuSubcatInput && dom.newMenuSubcatInput.value) || '').trim() || name;
           if (!name) {
             showToast('أدخل اسم القائمة الجديدة');
             return;
           }
           if (state.menus.some((m) => String(m.name || '').trim() === name)) {
-            showToast('القائمة موجودة بالفعل');
+            showToast('هذه القائمة موجودة بالفعل');
             return;
           }
           state.menus.push({
             id: `menu-${Date.now().toString().slice(-6)}`,
             name,
-            subcategory: subcat || name,
+            subcategory,
             visible: true
           });
           persistState(STORAGE_KEYS.MENUS, state.menus);
           dom.studioAddMenuForm.reset();
-          applyStudioSettings();
-          renderCatalog();
+          syncMenus();
           renderStudioPanel();
-          showToast(`تمت إضافة القائمة "${name}"`);
+          renderCatalog();
+          showToast(`تمت إضافة قائمة "${name}"`);
         });
       }
 
@@ -4484,8 +5130,8 @@
           const saveBtn = e.target.closest('[data-menu-save-name]');
           if (saveBtn) {
             const id = saveBtn.dataset.menuSaveName;
-            const inp = dom.studioMenusList.querySelector(`[data-menu-rename-input="${id}"]`);
-            const nextName = String((inp && inp.value) || '').trim();
+            const input = dom.studioMenusList.querySelector(`[data-menu-rename-input="${CSS.escape(id)}"]`);
+            const nextName = input ? String(input.value || '').trim() : '';
             if (!nextName) {
               showToast('الاسم لا يمكن أن يكون فارغاً');
               return;
@@ -4494,12 +5140,15 @@
             if (m) {
               const oldName = m.name;
               m.name = nextName;
-              if (state.selectedCategory === oldName) state.selectedCategory = nextName;
+              state.products.forEach((p) => {
+                if (p.category === oldName) p.category = nextName;
+              });
               persistState(STORAGE_KEYS.MENUS, state.menus);
-              applyStudioSettings();
-              renderCatalog();
+              persistState(STORAGE_KEYS.PRODUCTS, state.products);
+              syncMenus();
               renderStudioPanel();
-              showToast('تم تحديث اسم القائمة');
+              renderCatalog();
+              showToast('تم حفظ اسم القائمة');
             }
             return;
           }
@@ -4510,10 +5159,10 @@
             if (m) {
               m.visible = m.visible === false ? true : false;
               persistState(STORAGE_KEYS.MENUS, state.menus);
-              applyStudioSettings();
-              renderCatalog();
+              syncMenus();
               renderStudioPanel();
-              showToast(m.visible ? `تم إظهار "${m.name}"` : `تم إخفاء "${m.name}"`);
+              renderCatalog();
+              showToast(m.visible ? 'تم إظهار القائمة' : 'تم إخفاء القائمة');
             }
             return;
           }
@@ -4522,9 +5171,9 @@
           if (delBtn) {
             state.menus = state.menus.filter((x) => x.id !== delBtn.dataset.menuDelete);
             persistState(STORAGE_KEYS.MENUS, state.menus);
-            applyStudioSettings();
-            renderCatalog();
+            syncMenus();
             renderStudioPanel();
+            renderCatalog();
             showToast('تم حذف القائمة');
           }
         });
@@ -4535,50 +5184,49 @@
           state.phrases = Object.assign({}, DEFAULT_PHRASES);
           state.appearance = Object.assign({}, DEFAULT_APPEARANCE);
           state.menus = DEFAULT_MENUS.map((m) => Object.assign({}, m));
+          state.branches = DEFAULT_BRANCHES.map((b) => Object.assign({}, b));
+          state.activeBranchName = DEFAULT_BRANCHES[0].name;
           persistState(STORAGE_KEYS.PHRASES, state.phrases);
           persistState(STORAGE_KEYS.APPEARANCE, state.appearance);
           persistState(STORAGE_KEYS.MENUS, state.menus);
+          persistState(STORAGE_KEYS.BRANCHES, state.branches);
+          persistState(STORAGE_KEYS.ACTIVE_BRANCH, state.activeBranchName);
           applyStudioSettings();
-          renderCatalog();
           renderStudioPanel();
+          renderCatalog();
           showToast('تمت استعادة الإعدادات الافتراضية');
         });
       }
 
-      /* Supabase Cloud Controls */
+      /* Supabase Cloud Config, Bulk Upload & Sync */
       if (dom.supabaseConfigForm) {
         dom.supabaseConfigForm.addEventListener('submit', (e) => {
           e.preventDefault();
           const url = String((dom.supabaseUrlInput && dom.supabaseUrlInput.value) || '').trim();
           const anonKey = String((dom.supabaseAnonKeyInput && dom.supabaseAnonKeyInput.value) || '').trim();
           const bucket = String((dom.supabaseBucketInput && dom.supabaseBucketInput.value) || 'madar-media').trim() || 'madar-media';
-          window.MadarCloud.setConfig({ url, anonKey, bucket });
-          renderAdminPanel();
-          showToast(isCloudReady() ? 'تم حفظ إعدادات Supabase وتفعيل الاتصال' : 'تم حفظ إعدادات السحابة');
+
+          state.supabaseConfig = { url, anonKey, bucket };
+          persistState(STORAGE_KEYS.SUPABASE_CFG, state.supabaseConfig);
+          rebuildSupabaseClient();
+          const statusMsg = isCloudReady()
+            ? `تم حفظ إعدادات Supabase (${bucket}) — جاهز لرفع ومزامنة المنتجات`
+            : 'تم حفظ الإعدادات — تأكد من إدخال الرابط والمفتاح بشكل صحيح';
+          setSyncFeedback(statusMsg, true);
+          showToast(statusMsg);
         });
       }
 
+      if (dom.uploadAllProductsCloudBtn) {
+        dom.uploadAllProductsCloudBtn.addEventListener('click', uploadAllStoreProductsToCloud);
+      }
+
+      if (dom.productsTabUploadCloudBtn) {
+        dom.productsTabUploadCloudBtn.addEventListener('click', uploadAllStoreProductsToCloud);
+      }
+
       if (dom.syncSupabaseNowBtn) {
-        dom.syncSupabaseNowBtn.addEventListener('click', async () => {
-          if (!isCloudReady()) {
-            showToast('أدخل Project URL و Anon/Publishable Key أولاً');
-            return;
-          }
-          try {
-            const cloudProds = await fetchProductsFromSupabase();
-            if (cloudProds && cloudProds.length > 0) {
-              state.products = cloudProds.slice(0, MAX_PRODUCTS_CAPACITY);
-              persistState(STORAGE_KEYS.PRODUCTS, state.products);
-              renderCatalog();
-              renderAdminPanel();
-              showToast(`تمت مزامنة ${cloudProds.length} منتج من Supabase`);
-            } else {
-              showToast('لا توجد منتجات جديدة في السحابة بعد');
-            }
-          } catch (_err) {
-            showToast('تعذرت المزامنة — تم الإبقاء على النسخة المحلية');
-          }
-        });
+        dom.syncSupabaseNowBtn.addEventListener('click', syncProductsFromCloudNow);
       }
 
       if (dom.clearSupabaseConfigBtn) {
@@ -4587,10 +5235,13 @@
           persistState(STORAGE_KEYS.SUPABASE_CFG, state.supabaseConfig);
           rebuildSupabaseClient();
           renderAdminPanel();
-          showToast('تم مسح إعدادات Supabase والعودة للوضع المحلي');
+          const clearedMsg = 'تم مسح إعدادات Supabase — المتجر يعمل محلياً عبر IndexedDB و localStorage دون فقدان المنتجات';
+          setSyncFeedback(clearedMsg, true);
+          showToast('تم مسح الإعدادات السحابية');
         });
       }
 
+      /* IBAN */
       if (dom.adminIbanForm) {
         dom.adminIbanForm.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -4605,6 +5256,7 @@
         });
       }
 
+      /* Orders */
       if (dom.markAllOrdersReadBtn) {
         dom.markAllOrdersReadBtn.addEventListener('click', () => {
           state.orders.forEach((o) => { o.read = true; });
@@ -4628,80 +5280,74 @@
     }
 
     /* =======================================================================
-       11. Hydrate from IndexedDB, Auto-Sync Supabase & Boot
+       11. Hydrate from IndexedDB / Supabase & Boot Storefront
        ======================================================================= */
     async function hydrateFromIndexedDb() {
-      try {
-        const [
-          idbProds, idbPromos, idbIban, idbGlobalDisc, idbOrders,
-          idbCustomers, idbPhrases, idbAppearance, idbMenus, idbSupabaseCfg
-        ] = await Promise.all([
-          readIndexedDb(STORAGE_KEYS.PRODUCTS),
-          readIndexedDb(STORAGE_KEYS.PROMOS),
-          readIndexedDb(STORAGE_KEYS.IBAN),
-          readIndexedDb(STORAGE_KEYS.GLOBAL_DISCOUNT),
-          readIndexedDb(STORAGE_KEYS.ORDERS),
-          readIndexedDb(STORAGE_KEYS.CUSTOMERS),
-          readIndexedDb(STORAGE_KEYS.PHRASES),
-          readIndexedDb(STORAGE_KEYS.APPEARANCE),
-          readIndexedDb(STORAGE_KEYS.MENUS),
-          readIndexedDb(STORAGE_KEYS.SUPABASE_CFG)
-        ]);
+      const idbProducts = await readIndexedDb(STORAGE_KEYS.PRODUCTS);
+      if (Array.isArray(idbProducts) && idbProducts.length > 0) {
+        state.products = idbProducts.slice(0, MAX_PRODUCTS_CAPACITY);
+      }
 
-        if (Array.isArray(idbProds) && idbProds.length > 0) state.products = idbProds.slice(0, MAX_PRODUCTS_CAPACITY);
-        if (Array.isArray(idbPromos) && idbPromos.length > 0) state.promoCodes = idbPromos;
-        if (idbIban && typeof idbIban === 'object') state.iban = Object.assign({}, DEFAULT_IBAN, idbIban);
-        if (idbGlobalDisc !== undefined) state.globalDiscountPercent = normalizePercent(idbGlobalDisc);
-        if (Array.isArray(idbOrders)) state.orders = idbOrders;
-        if (Array.isArray(idbCustomers)) state.customers = idbCustomers;
-        if (idbPhrases && typeof idbPhrases === 'object') state.phrases = Object.assign({}, DEFAULT_PHRASES, idbPhrases);
-        if (idbAppearance && typeof idbAppearance === 'object') state.appearance = Object.assign({}, DEFAULT_APPEARANCE, idbAppearance);
-        if (Array.isArray(idbMenus) && idbMenus.length > 0) state.menus = idbMenus;
-        if (idbSupabaseCfg && typeof idbSupabaseCfg === 'object') {
-          state.supabaseConfig = Object.assign({}, DEFAULT_SUPABASE_CONFIG, idbSupabaseCfg);
-        }
-      } catch (_e) {}
+      const idbOrders = await readIndexedDb(STORAGE_KEYS.ORDERS);
+      if (Array.isArray(idbOrders) && idbOrders.length > 0) {
+        state.orders = idbOrders;
+      }
+
+      const idbCustomers = await readIndexedDb(STORAGE_KEYS.CUSTOMERS);
+      if (Array.isArray(idbCustomers) && idbCustomers.length > 0) {
+        state.customers = idbCustomers;
+      }
+
+      const idbBranches = await readIndexedDb(STORAGE_KEYS.BRANCHES);
+      if (Array.isArray(idbBranches) && idbBranches.length > 0) {
+        state.branches = idbBranches;
+      }
+
+      const idbActiveBranch = await readIndexedDb(STORAGE_KEYS.ACTIVE_BRANCH);
+      if (typeof idbActiveBranch === 'string' && idbActiveBranch.trim()) {
+        state.activeBranchName = idbActiveBranch.trim();
+      }
     }
 
-    async function autoSyncCloudCatalogIfAvailable() {
+    async function hydrateFromSupabaseOnBoot() {
       if (!isCloudReady()) return;
-      try {
-        const cloudProds = await fetchProductsFromSupabase();
-        if (cloudProds && cloudProds.length > 0) {
-          state.products = cloudProds.slice(0, MAX_PRODUCTS_CAPACITY);
-          persistState(STORAGE_KEYS.PRODUCTS, state.products);
-          renderCatalog();
-          renderAdminPanel();
-        }
-      } catch (_e) {
-        // Keep local catalog seamlessly if cloud fetch fails
-      }
-    }
-
-    async function boot() {
-      try {
-        cacheDom();
-        if (dom.footerYear) dom.footerYear.textContent = String(new Date().getFullYear());
-        await hydrateFromIndexedDb();
-        rebuildSupabaseClient();
-        applyStudioSettings();
-        renderFormSizes();
-        updateFormPricePreview();
-        bindEvents();
-        renderAdminPanel();
+      const res = await fetchProductsFromSupabase();
+      if (res.status === 'ok' && Array.isArray(res.products) && res.products.length > 0) {
+        const localMap = new Map(state.products.map((p) => [p.id, p]));
+        state.products = res.products.slice(0, MAX_PRODUCTS_CAPACITY).map((cp) => {
+          const prev = localMap.get(cp.id);
+          return Object.assign({}, cp, {
+            branch: cp.branch || (prev && prev.branch) || state.activeBranchName
+          });
+        });
+        persistState(STORAGE_KEYS.PRODUCTS, state.products);
         renderCatalog();
-        renderCartDrawer();
-        await autoSyncCloudCatalogIfAvailable();
-      } catch (_err) {
-        // Graceful fallback
+        renderAdminPanel();
+      } else if (res.status === 'error') {
+        const msg = `تنبيه السحابة: ${(res.error && res.error.message) || 'تعذر قراءة جدول products'} — يتم عرض ${state.products.length} منتج محلي بأمان.`;
+        setSyncFeedback(msg, false);
       }
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', boot);
-    } else {
-      boot();
+    async function init() {
+      cacheDom();
+      if (dom.footerYear) dom.footerYear.textContent = String(new Date().getFullYear());
+
+      await hydrateFromIndexedDb();
+      rebuildSupabaseClient();
+      applyStudioSettings();
+      renderFormSizes();
+      updateFormPricePreview();
+      renderCatalog();
+      renderAdminPanel();
+      updateBagBadge();
+      goToStep(state.checkoutStep);
+      bindEvents();
+
+      await hydrateFromSupabaseOnBoot();
     }
+
+    init();
   </script>
 </body>
 </html>
